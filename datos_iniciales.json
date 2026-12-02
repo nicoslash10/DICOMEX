@@ -1,0 +1,424 @@
+[
+{
+    "model": "catalogo.categoria",
+    "pk": 1,
+    "fields": {
+        "nombre": "Chocolates",
+        "descripcion": "Chocolates y productos derivados del cacao.",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.categoria",
+    "pk": 2,
+    "fields": {
+        "nombre": "Galletas",
+        "descripcion": "Galletas dulces y saladas.",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.categoria",
+    "pk": 3,
+    "fields": {
+        "nombre": "Caramelos",
+        "descripcion": "Caramelos y confites",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.categoria",
+    "pk": 4,
+    "fields": {
+        "nombre": "Gomitas",
+        "descripcion": "Gomitas de diferentes sabores.",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.categoria",
+    "pk": 5,
+    "fields": {
+        "nombre": "Snacks",
+        "descripcion": "Productos para consumo rápido.",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.categoria",
+    "pk": 6,
+    "fields": {
+        "nombre": "Bebidas",
+        "descripcion": "Bebidas y refrescos.",
+        "imagen": ""
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 1,
+    "fields": {
+        "nombre": "KitKat"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 2,
+    "fields": {
+        "nombre": "Costa"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 3,
+    "fields": {
+        "nombre": "Ambrosoli"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 4,
+    "fields": {
+        "nombre": "Mogul"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 5,
+    "fields": {
+        "nombre": "Bon o Bon"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 6,
+    "fields": {
+        "nombre": "Oreo"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 7,
+    "fields": {
+        "nombre": "Doritos"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 8,
+    "fields": {
+        "nombre": "Lay's"
+    }
+},
+{
+    "model": "catalogo.marca",
+    "pk": 9,
+    "fields": {
+        "nombre": "Pepsi"
+    }
+},
+{
+    "model": "catalogo.fabricante",
+    "pk": 1,
+    "fields": {
+        "nombre": "Nestlé"
+    }
+},
+{
+    "model": "catalogo.fabricante",
+    "pk": 2,
+    "fields": {
+        "nombre": "Carozzi"
+    }
+},
+{
+    "model": "catalogo.fabricante",
+    "pk": 3,
+    "fields": {
+        "nombre": "Arcor"
+    }
+},
+{
+    "model": "catalogo.fabricante",
+    "pk": 4,
+    "fields": {
+        "nombre": "Mondelez"
+    }
+},
+{
+    "model": "catalogo.fabricante",
+    "pk": 5,
+    "fields": {
+        "nombre": "PepsiCo"
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 1,
+    "fields": {
+        "nombre": "KitKat 41 g",
+        "descripcion": "Barra de chocolate con leche y capas de galleta crujiente.",
+        "presentacion": "Unidad de 41 g",
+        "precio_unitario": 1000,
+        "precio_mayorista": 800,
+        "unidades_por_caja": 24,
+        "precio_caja": 19200,
+        "imagen": "productos/kitkat.png",
+        "destacado": true,
+        "visible": true,
+        "creado": "2026-12-02T01:11:32.872Z",
+        "actualizado": "2026-12-02T01:50:56.281Z",
+        "categoria": 1,
+        "marca": 1,
+        "fabricante": 1
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 2,
+    "fields": {
+        "nombre": "Galletas Costa 100 g",
+        "descripcion": "Galletas dulces y crujientes, ideales para acompañar el desayuno o la merienda",
+        "presentacion": "Paquete de 100 g",
+        "precio_unitario": 900,
+        "precio_mayorista": 700,
+        "unidades_por_caja": 24,
+        "precio_caja": 16800,
+        "imagen": "productos/costa.png",
+        "destacado": true,
+        "visible": true,
+        "creado": "2026-12-02T01:13:10.739Z",
+        "actualizado": "2026-12-02T01:50:23.580Z",
+        "categoria": 2,
+        "marca": 2,
+        "fabricante": 2
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 3,
+    "fields": {
+        "nombre": "Caramelos surtidos Ambrosoli",
+        "descripcion": "Caramelos surtidos de diferentes sabores frutales.",
+        "presentacion": "Bolsa de 200 g",
+        "precio_unitario": 1500,
+        "precio_mayorista": 1200,
+        "unidades_por_caja": 20,
+        "precio_caja": 24000,
+        "imagen": "productos/ambrosoli.png",
+        "destacado": true,
+        "visible": true,
+        "creado": "2026-12-02T01:14:44.008Z",
+        "actualizado": "2026-12-02T01:49:27.176Z",
+        "categoria": 3,
+        "marca": 3,
+        "fabricante": 2
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 4,
+    "fields": {
+        "nombre": "Gomitas Mogul 80 g",
+        "descripcion": "Gomitas masticables de diferentes formas y sabores frutales.",
+        "presentacion": "Bolsa de 80 g",
+        "precio_unitario": 800,
+        "precio_mayorista": 600,
+        "unidades_por_caja": 24,
+        "precio_caja": 14400,
+        "imagen": "productos/mogul.png",
+        "destacado": true,
+        "visible": true,
+        "creado": "2026-12-02T01:17:19.435Z",
+        "actualizado": "2026-12-02T01:50:45.778Z",
+        "categoria": 4,
+        "marca": 4,
+        "fabricante": 3
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 5,
+    "fields": {
+        "nombre": "Chocolate Bon o Bon",
+        "descripcion": "Bombón de chocolate con relleno de crema de maní y cobertura de galleta.",
+        "presentacion": "Unidad de 15 g",
+        "precio_unitario": 400,
+        "precio_mayorista": 300,
+        "unidades_por_caja": 30,
+        "precio_caja": 9000,
+        "imagen": "productos/bonbon.png",
+        "destacado": false,
+        "visible": true,
+        "creado": "2026-12-02T01:19:22.392Z",
+        "actualizado": "2026-12-02T01:49:47.235Z",
+        "categoria": 1,
+        "marca": 5,
+        "fabricante": 3
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 6,
+    "fields": {
+        "nombre": "Galletas Oreo 108 g",
+        "descripcion": "Galletas de chocolate con relleno de crema de vainilla.",
+        "presentacion": "Paquete de 108 g",
+        "precio_unitario": 1200,
+        "precio_mayorista": 950,
+        "unidades_por_caja": 24,
+        "precio_caja": 22800,
+        "imagen": "productos/oreo.png",
+        "destacado": false,
+        "visible": true,
+        "creado": "2026-12-02T01:21:37.540Z",
+        "actualizado": "2026-12-02T01:50:33.531Z",
+        "categoria": 2,
+        "marca": 6,
+        "fabricante": 4
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 7,
+    "fields": {
+        "nombre": "Doritos 150 g",
+        "descripcion": "Tortillas de maíz crujientes con sabor a queso.",
+        "presentacion": "Bolsa de 150 g",
+        "precio_unitario": 2000,
+        "precio_mayorista": 1700,
+        "unidades_por_caja": 12,
+        "precio_caja": 20400,
+        "imagen": "productos/doritos.png",
+        "destacado": false,
+        "visible": true,
+        "creado": "2026-12-02T01:26:49.950Z",
+        "actualizado": "2026-12-02T01:50:04.665Z",
+        "categoria": 5,
+        "marca": 7,
+        "fabricante": 5
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 8,
+    "fields": {
+        "nombre": "Papas fritas Lay's 150 g",
+        "descripcion": "Papas fritas crujientes con sabor clásico a sal.",
+        "presentacion": "Bolsa de 150 g",
+        "precio_unitario": 1800,
+        "precio_mayorista": 1500,
+        "unidades_por_caja": 12,
+        "precio_caja": 18000,
+        "imagen": "productos/lays.png",
+        "destacado": false,
+        "visible": true,
+        "creado": "2026-12-02T01:28:29.201Z",
+        "actualizado": "2026-12-02T01:51:19.544Z",
+        "categoria": 5,
+        "marca": 8,
+        "fabricante": 5
+    }
+},
+{
+    "model": "catalogo.producto",
+    "pk": 9,
+    "fields": {
+        "nombre": "Pepsi 1,5 L",
+        "descripcion": "Bebida gaseosa sabor cola, ideal para acompañar comidas.",
+        "presentacion": "Botella de 1,5 litros",
+        "precio_unitario": 1600,
+        "precio_mayorista": 1300,
+        "unidades_por_caja": 6,
+        "precio_caja": 7800,
+        "imagen": "productos/pepsi.png",
+        "destacado": false,
+        "visible": true,
+        "creado": "2026-12-02T01:29:58.171Z",
+        "actualizado": "2026-12-02T01:59:59.399Z",
+        "categoria": 6,
+        "marca": 9,
+        "fabricante": 5
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 1,
+    "fields": {
+        "producto": 1,
+        "stock": 240,
+        "actualizado": "2026-12-02T01:58:44.196Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 2,
+    "fields": {
+        "producto": 2,
+        "stock": 192,
+        "actualizado": "2026-12-02T01:34:39.640Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 3,
+    "fields": {
+        "producto": 3,
+        "stock": 200,
+        "actualizado": "2026-12-02T01:34:55.644Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 4,
+    "fields": {
+        "producto": 4,
+        "stock": 120,
+        "actualizado": "2026-12-02T01:35:11.426Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 5,
+    "fields": {
+        "producto": 5,
+        "stock": 300,
+        "actualizado": "2026-12-02T01:35:31.930Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 6,
+    "fields": {
+        "producto": 6,
+        "stock": 144,
+        "actualizado": "2026-12-02T01:36:20.789Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 7,
+    "fields": {
+        "producto": 7,
+        "stock": 96,
+        "actualizado": "2026-12-02T01:36:35.584Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 8,
+    "fields": {
+        "producto": 8,
+        "stock": 72,
+        "actualizado": "2026-12-02T01:36:48.769Z"
+    }
+},
+{
+    "model": "catalogo.inventario",
+    "pk": 9,
+    "fields": {
+        "producto": 9,
+        "stock": 60,
+        "actualizado": "2026-12-02T01:37:11.959Z"
+    }
+}
+]

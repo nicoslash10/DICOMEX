@@ -122,6 +122,15 @@ USE_I18N = True
 USE_TZ = True
 
 
+# ---------------- Formato numerico ----------------
+
+USE_THOUSAND_SEPARATOR = True
+
+THOUSAND_SEPARATOR = '.'
+
+NUMBER_GROUPING = 3
+
+
 # ---------------- Archivos estaticos ----------------
 
 STATIC_URL = '/static/'

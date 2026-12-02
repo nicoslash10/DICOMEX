@@ -1,15 +1,17 @@
-/* Estilos generales */
+/* ---------------- Estilos generales ---------------- */
 
 body {
     font-family: Arial, sans-serif;
     background-color: #ffffff;
+    color: #212529;
 }
 
 main {
-    min-height: 80vh;
+    flex: 1;
 }
 
-/* Menu principal */
+
+/* ---------------- Menu principal ---------------- */
 
 .menu-dicomex {
     background-color: #1600e8;
@@ -21,26 +23,47 @@ main {
     font-size: 28px;
 }
 
+.navbar-brand:hover {
+    color: #ffffff;
+}
+
 .navbar .nav-link {
     color: white;
     font-weight: bold;
     margin: 5px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background-color 0.2s ease;
 }
 
 .navbar .nav-link:hover {
     color: #ffd600;
+    background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Pie de pagina */
-
-.footer-dicomex {
-    background-color: #1600e8;
-    color: white;
+.navbar .nav-link.active {
+    color: #ffd600;
+    background-color: rgba(255, 255, 255, 0.15);
 }
+
+.navbar .nav-link.disabled {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.navbar .form-control {
+    border-radius: 6px 0 0 6px;
+}
+
+.navbar form .btn {
+    border-radius: 0 6px 6px 0;
+}
+
+
+/* ---------------- Banner principal ---------------- */
 
 .banner-principal {
     background: linear-gradient(120deg, #080b80, #1600e8);
-    min-height: 280px;
+    min-height: 300px;
     border-radius: 30px;
     padding: 40px;
     display: flex;
@@ -63,6 +86,7 @@ main {
 
 .banner-texto p {
     font-size: 18px;
+    line-height: 1.6;
 }
 
 
@@ -72,41 +96,69 @@ main {
     background-color: #fafafa;
     border: 1px solid #dddddd;
     border-radius: 15px;
-    height: 110px;
+    height: 140px;
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: transform 0.2s ease;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .categoria-card img {
     width: 100%;
-    height: 90px;
+    height: 120px;
     object-fit: contain;
+    padding: 10px;
 }
 
 .categoria-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
+    border-color: #1600e8;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.08);
 }
 
 
 /* ---------------- Productos ---------------- */
 
 .producto-card {
+    border: 1px solid #dddddd;
     border-radius: 15px;
-    transition: transform 0.2s ease;
+    overflow: hidden;
+    background-color: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .producto-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
     box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    border-color: #c5c5c5;
 }
 
 .producto-imagen {
     width: 100%;
-    height: 130px;
+    height: 190px;
     object-fit: contain;
-    padding: 10px;
+    padding: 15px;
+    background-color: #ffffff;
+}
+
+.producto-card .card-body {
+    padding: 18px;
+}
+
+.producto-card h6 {
+    font-size: 17px;
+    min-height: 40px;
+    line-height: 1.3;
+}
+
+.producto-card small {
+    font-size: 14px;
+}
+
+.producto-card .badge {
+    font-size: 12px;
+    padding: 6px 10px;
 }
 
 .precio {
@@ -114,15 +166,224 @@ main {
     font-weight: bold;
 }
 
+.producto-card .precio {
+    font-size: 24px;
+}
+
+
+/* ---------------- Botones ---------------- */
+
+.btn-warning {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #212529;
+    font-weight: 500;
+}
+
+.btn-warning:hover {
+    background-color: #e6ad00;
+    border-color: #e6ad00;
+    color: #212529;
+}
+
+.btn-outline-primary {
+    color: #1600e8;
+    border-color: #1600e8;
+}
+
+.btn-outline-primary:hover {
+    color: white;
+    background-color: #1600e8;
+    border-color: #1600e8;
+}
+
+
+/* ---------------- Formularios y filtros ---------------- */
+
+.form-control,
+.form-select {
+    border-radius: 7px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #1600e8;
+    box-shadow: 0 0 0 3px rgba(22, 0, 232, 0.12);
+}
+
+aside .card {
+    border-radius: 12px;
+}
+
+aside .form-label {
+    font-size: 14px;
+}
+
+
+/* ---------------- Paginacion ---------------- */
+
+.pagination .page-link {
+    color: #1600e8;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #1600e8;
+    border-color: #1600e8;
+    color: white;
+}
+
+.pagination .page-link:hover {
+    background-color: #eeeeff;
+    color: #1600e8;
+}
+
+.pagination .page-item.active .page-link:hover {
+    background-color: #1600e8;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #999999;
+    background-color: #f5f5f5;
+}
+
+
+/* ---------------- Detalle del producto ---------------- */
+
+.detalle-imagen {
+    background-color: #ffffff;
+    border-radius: 15px !important;
+}
+
+.detalle-imagen img {
+    width: 100%;
+    object-fit: contain;
+}
+
+.breadcrumb a {
+    color: #1600e8;
+    text-decoration: none;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+    color: #6c757d;
+}
+
+.table th {
+    font-weight: 600;
+}
+
+
+/* ---------------- Disponibilidad ---------------- */
+
+.text-success {
+    color: #198754 !important;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+
+/* ---------------- Pie de pagina ---------------- */
+
+.footer-dicomex {
+    background-color: #1600e8;
+    color: white;
+}
+
+.footer-dicomex h4 {
+    color: #ffd600;
+}
+
+.footer-dicomex hr {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+.footer-dicomex small {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+
+/* ---------------- Tablets ---------------- */
+
+@media (max-width: 992px) {
+
+    .navbar .nav-link {
+        margin: 3px 0;
+    }
+
+    .banner-texto h1 {
+        font-size: 38px;
+    }
+
+    .producto-imagen {
+        height: 180px;
+    }
+
+}
+
 
 /* ---------------- Celulares ---------------- */
 
 @media (max-width: 768px) {
+
+    .navbar-brand {
+        font-size: 24px;
+    }
+
+    .menu-dicomex {
+        padding: 10px;
+    }
+
     .banner-texto h1 {
         font-size: 30px;
     }
 
-    .banner-principal {
-        padding: 25px;
+    .banner-texto p {
+        font-size: 16px;
     }
+
+    .banner-principal {
+        min-height: 250px;
+        padding: 25px;
+        border-radius: 18px;
+    }
+
+    .categoria-card {
+        height: 115px;
+    }
+
+    .categoria-card img {
+        height: 100px;
+    }
+
+    .producto-imagen {
+        height: 170px;
+    }
+
+    .producto-card h6 {
+        font-size: 16px;
+    }
+
+    .producto-card .precio {
+        font-size: 22px;
+    }
+
+    .detalle-imagen {
+        min-height: 250px !important;
+    }
+
+    .detalle-imagen img {
+        max-height: 250px !important;
+    }
+
+    .footer-dicomex {
+        text-align: center;
+    }
+
 }

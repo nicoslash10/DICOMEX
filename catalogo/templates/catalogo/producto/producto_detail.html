@@ -1,0 +1,486 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}{{ producto.nombre }} | DICOMEX{% endblock %}
+
+{% block content %}
+
+<!-- Navegacion -->
+<nav aria-label="breadcrumb">
+
+    <ol class="breadcrumb">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'home' %}">Inicio</a>
+        </li>
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'producto-list' %}">Catálogo</a>
+        </li>
+
+        <li class="breadcrumb-item">
+
+            <a href="{% url 'producto-list' %}?categoria={{ producto.categoria.id }}">
+                {{ producto.categoria.nombre }}
+            </a>
+
+        </li>
+
+        <li class="breadcrumb-item active">
+
+            {{ producto.nombre }}
+
+        </li>
+
+    </ol>
+
+</nav>
+
+
+<!-- Detalle del producto -->
+<section class="mb-5">
+
+    <div class="card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <!-- Imagen -->
+                <div class="col-12 col-lg-6">
+
+                    <div class="detalle-imagen border rounded p-4 d-flex align-items-center justify-content-center"
+                         style="min-height: 350px;">
+
+                        {% if producto.imagen %}
+
+                            <img src="{{ producto.imagen.url }}"
+                                 alt="{{ producto.nombre }}"
+                                 class="img-fluid"
+                                 style="max-height: 350px; object-fit: contain;">
+
+                        {% else %}
+
+                            <i class="bi bi-image display-1 text-secondary"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- Informacion del producto -->
+                <div class="col-12 col-lg-6">
+
+                    {% if producto.destacado %}
+
+                        <span class="badge bg-warning text-dark mb-2">
+
+                            <i class="bi bi-star-fill"></i>
+                            Producto destacado
+
+                        </span>
+
+                    {% endif %}
+
+
+                    <h2 class="fw-bold">
+
+                        {{ producto.nombre }}
+
+                    </h2>
+
+                    <p class="text-secondary">
+
+                        Marca: {{ producto.marca.nombre }}
+
+                    </p>
+
+
+                    <!-- Disponibilidad -->
+                    {% if stock > 0 %}
+
+                        <div class="alert alert-success">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Disponible: {{ stock }} unidades
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="alert alert-danger">
+
+                            <i class="bi bi-x-circle"></i>
+
+                            Producto agotado
+
+                        </div>
+
+                    {% endif %}
+
+
+                    <!-- Descripcion -->
+                    <h5 class="fw-bold">
+                        Descripción
+                    </h5>
+
+                    <p>
+
+                        {{ producto.descripcion }}
+
+                    </p>
+
+
+                    <!-- Precios -->
+                    <div class="row g-3 mb-4">
+
+                        <!-- Precio unitario -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-secondary">
+
+                                    Precio unitario
+
+                                </small>
+
+                                <h3 class="precio fw-bold mb-0">
+
+                                    ${{ producto.precio_unitario|localize }}
+
+                                </h3>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Precio mayorista -->
+                        <div class="col-12 col-sm-6">
+
+                            <div class="border rounded p-3 h-100">
+
+                                <small class="text-secondary">
+
+                                    Precio mayorista
+
+                                </small>
+
+                                <h3 class="text-success fw-bold mb-0">
+
+                                    ${{ producto.precio_mayorista|localize }}
+
+                                </h3>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Precio por caja -->
+                        {% if producto.precio_caja > 0 %}
+
+                            <div class="col-12">
+
+                                <div class="border rounded p-3 bg-light">
+
+                                    <small class="text-secondary">
+
+                                        Precio por caja
+
+                                    </small>
+
+                                    <h3 class="precio fw-bold mb-1">
+
+                                        ${{ producto.precio_caja|localize }}
+
+                                    </h3>
+
+                                    <small>
+
+                                        Caja de {{ producto.unidades_por_caja }} unidades
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- Cotizador -->
+                    {% if stock > 0 %}
+
+                        <button type="button"
+                                class="btn btn-warning btn-lg w-100 mb-2"
+                                disabled>
+
+                            <i class="bi bi-file-earmark-text"></i>
+
+                            Agregar a cotización
+
+                        </button>
+
+                        <small class="text-secondary d-block text-center">
+
+                            Funcionalidad de cotización próximamente disponible.
+
+                        </small>
+
+                    {% else %}
+
+                        <button type="button"
+                                class="btn btn-secondary btn-lg w-100 mb-2"
+                                disabled>
+
+                            Producto sin stock
+
+                        </button>
+
+                    {% endif %}
+
+
+                    <!-- Volver -->
+                    <a href="{% url 'producto-list' %}"
+                       class="btn btn-outline-secondary w-100 mt-3">
+
+                        <i class="bi bi-arrow-left"></i>
+
+                        Volver al catálogo
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Caracteristicas -->
+<section class="mb-5">
+
+    <h4 class="fw-bold mb-3">
+
+        Características del producto
+
+    </h4>
+
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-striped mb-0">
+
+                    <tbody>
+
+                        <tr>
+
+                            <th>Categoría</th>
+
+                            <td>{{ producto.categoria.nombre }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Marca</th>
+
+                            <td>{{ producto.marca.nombre }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Fabricante</th>
+
+                            <td>{{ producto.fabricante.nombre }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Presentación</th>
+
+                            <td>{{ producto.presentacion }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Unidades por caja</th>
+
+                            <td>{{ producto.unidades_por_caja }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Disponibilidad</th>
+
+                            <td>
+
+                                {% if stock > 0 %}
+
+                                    <span class="text-success">
+
+                                        Disponible
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-danger">
+
+                                        Agotado
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Productos relacionados -->
+{% if productos_relacionados %}
+
+    <section class="mb-4">
+
+        <h4 class="fw-bold mb-3">
+
+            Productos relacionados
+
+        </h4>
+
+        <div class="row g-3">
+
+            {% for p in productos_relacionados %}
+
+                <div class="col-12 col-sm-6 col-lg-3">
+
+                    <div class="card h-100 producto-card">
+
+                        {% if p.imagen %}
+
+                            <img src="{{ p.imagen.url }}"
+                                 class="producto-imagen"
+                                 alt="{{ p.nombre }}"
+                                 loading="lazy">
+
+                        {% else %}
+
+                            <div class="producto-imagen d-flex align-items-center justify-content-center">
+
+                                <i class="bi bi-image fs-1 text-secondary"></i>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h6 class="fw-bold">
+
+                                {{ p.nombre }}
+
+                            </h6>
+
+                            <small class="text-secondary">
+
+                                Marca: {{ p.marca.nombre }}
+
+                            </small>
+
+                            <small class="text-secondary mb-2">
+
+                                {{ p.presentacion }}
+
+                            </small>
+
+
+                            {% if p.inventario.stock > 0 %}
+
+                                <p class="text-success mb-2">
+
+                                    Stock: {{ p.inventario.stock }} unidades
+
+                                </p>
+
+                            {% else %}
+
+                                <p class="text-danger mb-2">
+
+                                    Producto agotado
+
+                                </p>
+
+                            {% endif %}
+
+
+                            <h5 class="precio fw-bold">
+
+                                ${{ p.precio_unitario|localize }}
+
+                            </h5>
+
+                            <small>Precio mayorista:</small>
+
+                            <span class="text-success fw-bold mb-3">
+
+                                ${{ p.precio_mayorista|localize }}
+
+                            </span>
+
+                            <a href="{% url 'producto-detail' p.id %}"
+                               class="btn btn-warning w-100 mt-auto">
+
+                                <i class="bi bi-eye"></i>
+
+                                Ver producto
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+{% endif %}
+
+{% endblock content %}

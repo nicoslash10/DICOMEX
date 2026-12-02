@@ -1,0 +1,98 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- Banner principal -->
+<section class="banner-principal">
+    <div class="banner-texto">
+        <h1>
+            Todo lo que buscas,<br>
+            <span>en un solo lugar.</span>
+        </h1>
+
+        <p>
+            Explora nuestro catálogo de productos,
+            consulta precios y revisa su disponibilidad.
+        </p>
+
+        <a class="btn btn-warning rounded-pill px-4" href="{% url 'producto-list' %}">
+            Explorar catálogo <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<!-- Categorias -->
+<section class="mt-4">
+    <h3 class="fw-bold">Explora por Categorías</h3>
+
+    <div class="row g-3">
+        {% for c in categorias %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'producto-list' %}?categoria={{ c.id }}" class="text-decoration-none text-dark">
+
+                    <div class="categoria-card">
+                        {% if c.imagen %}
+                            <img src="{{ c.imagen.url }}" alt="{{ c.nombre }}">
+                        {% else %}
+                            <i class="bi bi-box-seam fs-1"></i>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="text-center mt-2">
+                        {{ c.nombre }}
+                    </h5>
+
+                </a>
+            </div>
+        {% empty %}
+            <p>No hay categorías registradas.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Productos destacados -->
+<section class="mt-4 mb-4">
+    <h3 class="fw-bold">Productos destacados</h3>
+
+    <div class="row g-3">
+        {% for p in productos %}
+            <div class="col-12 col-md-6 col-lg-3">
+                <div class="card h-100 producto-card">
+
+                    {% if p.imagen %}
+                        <img src="{{ p.imagen.url }}" class="producto-imagen" alt="{{ p.nombre }}">
+                    {% endif %}
+
+                    <div class="card-body">
+                        <h6 class="fw-bold">{{ p.nombre }}</h6>
+
+                        <small>Marca: {{ p.marca }}</small>
+
+                        <p class="text-success mb-1">
+                            Stock: {{ p.inventario.stock|default:"0" }}
+                        </p>
+
+                        <h5 class="precio">
+                            ${{ p.precio_unitario }}
+                        </h5>
+
+                        <small>
+                            Desde 3 unidades:
+                            ${{ p.precio_mayorista }}
+                        </small>
+
+                        <a class="btn btn-warning btn-sm w-100 mt-2" href="{% url 'producto-list' %}?q={{ p.nombre|urlencode }}">
+                            Ver producto
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        {% empty %}
+            <p>No hay productos destacados.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock content %}

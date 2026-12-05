@@ -79,6 +79,28 @@ class CantidadForm(forms.Form):
     )
 
 
+# ---------------- Formulario Actualizar Carrito ----------------
+
+class ActualizarCarritoForm(forms.Form):
+
+    tipo_presentacion = forms.ChoiceField(
+        label='Presentación',
+        choices=DetalleCotizacion.TIPOS_PRESENTACION,
+        widget=forms.Select(attrs={
+            'class': 'form-select form-select-sm',
+        })
+    )
+
+    cantidad = forms.IntegerField(
+        label='Cantidad',
+        min_value=1,
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control form-control-sm',
+            'min': 1,
+        })
+    )
+
+
 # ---------------- Formulario Cotizacion ----------------
 
 class CotizacionForm(forms.Form):

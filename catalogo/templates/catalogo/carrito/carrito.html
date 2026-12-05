@@ -13,21 +13,15 @@
     <ol class="breadcrumb">
 
         <li class="breadcrumb-item">
-
             <a href="{% url 'home' %}">Inicio</a>
-
         </li>
 
         <li class="breadcrumb-item">
-
             <a href="{% url 'producto-list' %}">Catálogo</a>
-
         </li>
 
         <li class="breadcrumb-item active">
-
             Mi cotización
-
         </li>
 
     </ol>
@@ -143,7 +137,7 @@
 
 
                                 <!-- Informacion del producto -->
-                                <div class="col-12 col-sm-9 col-md-5">
+                                <div class="col-12 col-sm-9 col-md-4">
 
                                     {% if item.producto %}
 
@@ -165,7 +159,7 @@
                                         </small>
 
 
-                                        <!-- Tipo de presentacion -->
+                                        <!-- Presentacion actual -->
                                         {% if item.tipo_presentacion == 'CAJA' %}
 
                                             <span class="badge bg-dark mt-2">
@@ -246,51 +240,114 @@
                                 </div>
 
 
-                                <!-- Cantidad -->
-                                <div class="col-6 col-md-3">
+                                <!-- Presentacion y cantidad -->
+                                <div class="col-10 col-md-5">
 
-                                    {% if item.producto and item.precio %}
+                                    {% if item.producto %}
 
                                         <form method="POST"
                                               action="{% url 'actualizar_carrito' item.clave %}">
 
                                             {% csrf_token %}
 
-                                            <label for="cantidad_{{ item.clave }}"
-                                                   class="form-label fw-bold">
 
-                                                Cantidad
+                                            <!-- Selector de presentacion -->
+                                            <div class="mb-2">
 
-                                            </label>
+                                                <label for="presentacion_{{ item.clave }}"
+                                                       class="form-label fw-bold mb-1">
 
-                                            <div class="input-group input-group-sm">
+                                                    Presentación
+
+                                                </label>
+
+                                                <select name="tipo_presentacion"
+                                                        id="presentacion_{{ item.clave }}"
+                                                        class="form-select form-select-sm"
+                                                        required>
+
+                                                    <option value="UNIDAD"
+                                                        {% if item.tipo_presentacion == 'UNIDAD' %}
+                                                            selected
+                                                        {% endif %}>
+
+                                                        Unidad
+
+                                                    </option>
+
+                                                    {% if item.permite_caja %}
+
+                                                        <option value="CAJA"
+                                                            {% if item.tipo_presentacion == 'CAJA' %}
+                                                                selected
+                                                            {% endif %}>
+
+                                                            Caja ({{ item.producto.unidades_por_caja }} un.)
+
+                                                        </option>
+
+                                                    {% elif item.tipo_presentacion == 'CAJA' %}
+
+                                                        <option value="CAJA"
+                                                                selected
+                                                                disabled>
+
+                                                            Caja no disponible
+
+                                                        </option>
+
+                                                    {% endif %}
+
+                                                </select>
+
+                                            </div>
+
+
+                                            <!-- Cantidad -->
+                                            <div class="mb-2">
+
+                                                <label for="cantidad_{{ item.clave }}"
+                                                       class="form-label fw-bold mb-1">
+
+                                                    Cantidad
+
+                                                </label>
 
                                                 <input type="number"
                                                        name="cantidad"
                                                        id="cantidad_{{ item.clave }}"
-                                                       class="form-control"
+                                                       class="form-control form-control-sm"
                                                        min="1"
+                                                       step="1"
                                                        value="{{ item.cantidad|unlocalize }}"
                                                        required>
 
-                                                <button type="submit"
-                                                        class="btn btn-outline-secondary"
-                                                        title="Actualizar cantidad"
-                                                        aria-label="Actualizar cantidad">
-
-                                                    <i class="bi bi-arrow-repeat"></i>
-
-                                                </button>
-
                                             </div>
+
+
+                                            <!-- Actualizar producto -->
+                                            <button type="submit"
+                                                    class="btn btn-outline-primary btn-sm w-100"
+                                                    title="Actualizar presentación y cantidad">
+
+                                                <i class="bi bi-arrow-repeat"></i>
+
+                                                Actualizar
+
+                                            </button>
 
                                         </form>
 
-                                        <small class="text-secondary d-block mt-2">
 
-                                            Total: {{ item.unidades_totales }} unidades
+                                        {% if item.unidades_totales %}
 
-                                        </small>
+                                            <small class="text-secondary d-block mt-2">
+
+                                                Total actual: {{ item.unidades_totales }} unidades
+
+                                            </small>
+
+                                        {% endif %}
 
                                     {% else %}
 
@@ -306,7 +363,7 @@
 
 
                                 <!-- Eliminar producto -->
-                                <div class="col-6 col-md-2 text-end">
+                                <div class="col-2 col-md-1 text-end">
 
                                     <form method="POST"
                                           action="{% url 'eliminar_carrito' item.clave %}">
@@ -481,19 +538,18 @@
                     <!-- Generar cotizacion -->
                     {% if carrito_valido %}
 
-                        <button type="button"
-                                class="btn btn-warning btn-lg w-100 mb-2"
-                                disabled>
+                        <a href="{% url 'generar_cotizacion' %}"
+                           class="btn btn-warning btn-lg w-100 mb-2">
 
-                            <i class="bi bi-file-earmark-pdf"></i>
+                            <i class="bi bi-file-earmark-text"></i>
 
                             Generar cotización
 
-                        </button>
+                        </a>
 
                         <small class="text-secondary d-block text-center">
 
-                            Generación de cotizaciones próximamente disponible.
+                            Completa tus datos para generar la cotización.
 
                         </small>
 

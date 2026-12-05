@@ -1,14 +1,28 @@
 
 from django.shortcuts import render, get_object_or_404, redirect
 from django.db.models import Q
+from django.db import transaction
 from django.core.paginator import Paginator
+from django.core.exceptions import ValidationError
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 
-from .models import Producto, Categoria, Marca
-from .forms import AgregarProductoForm, CantidadForm
+from .models import (
+    Producto,
+    Categoria,
+    Marca,
+    Cotizacion,
+    DetalleCotizacion,
+)
+
+from .forms import (
+    AgregarProductoForm,
+    ActualizarCarritoForm,
+    ClienteForm,
+    CotizacionForm,
+)
 
 
 # ----------------- Vista Inicio -----------------
@@ -56,6 +70,7 @@ def producto_list(request):
     # Buscador
 
     if query:
+
         listado_productos = listado_productos.filter(
             Q(nombre__icontains=query) |
             Q(descripcion__icontains=query) |
@@ -67,6 +82,7 @@ def producto_list(request):
     # Filtro por categoria
 
     if categoria.isdigit():
+
         listado_productos = listado_productos.filter(
             categoria__id=categoria
         )
@@ -74,6 +90,7 @@ def producto_list(request):
     # Filtro por marca
 
     if marca.isdigit():
+
         listado_productos = listado_productos.filter(
             marca__id=marca
         )
@@ -194,6 +211,7 @@ def producto_detail(request, id):
 def obtener_stock(producto):
 
     if hasattr(producto, 'inventario'):
+
         return producto.inventario.stock
 
     return 0
@@ -204,12 +222,26 @@ def obtener_stock(producto):
 def obtener_unidades_presentacion(producto, tipo):
 
     if tipo == 'CAJA':
+
         return producto.unidades_por_caja or 0
 
     if tipo == 'UNIDAD':
+
         return 1
 
     return 0
+
+
+# ----------------- Disponibilidad por Caja -----------------
+
+def disponible_por_caja(producto):
+
+    return (
+        producto.precio_caja is not None
+        and producto.precio_caja > 0
+        and producto.unidades_por_caja is not None
+        and producto.unidades_por_caja > 0
+    )
 
 
 # ----------------- Validar Stock del Carrito -----------------
@@ -250,7 +282,7 @@ def validar_stock_carrito(
                 item['tipo_presentacion']
             )
 
-            if unidades_item <= 0:
+            if unidades_item <= 0 or item['cantidad'] <= 0:
 
                 return False
 
@@ -327,19 +359,14 @@ def agregar_carrito(request, id):
 
     # Validar disponibilidad de cajas
 
-    if tipo == 'CAJA':
+    if tipo == 'CAJA' and not disponible_por_caja(producto):
 
-        if (
-            not producto.precio_caja
-            or not producto.unidades_por_caja
-        ):
+        messages.error(
+            request,
+            'Este producto no está disponible por caja.'
+        )
 
-            messages.error(
-                request,
-                'Este producto no está disponible por caja.'
-            )
-
-            return redireccion_carrito(request, id)
+        return redireccion_carrito(request, id)
 
     # Obtener carrito desde la sesion
 
@@ -376,9 +403,10 @@ def agregar_carrito(request, id):
         precio = producto.obtener_precio(cantidad, tipo)
 
         if precio is None or precio <= 0:
+
             raise ValueError()
 
-    except ValueError:
+    except (ValueError, ValidationError):
 
         messages.error(
             request,
@@ -405,9 +433,9 @@ def agregar_carrito(request, id):
     return redireccion_carrito(request, id)
 
 
-# ----------------- Ver Carrito -----------------
+# ----------------- Obtener Datos del Carrito -----------------
 
-def ver_carrito(request):
+def obtener_datos_carrito(request):
 
     carrito = request.session.get('carrito', {})
 
@@ -449,6 +477,8 @@ def ver_carrito(request):
 
         tipo = item['tipo_presentacion']
 
+        permite_caja = disponible_por_caja(producto)
+
         unidades = obtener_unidades_presentacion(
             producto,
             tipo
@@ -459,6 +489,11 @@ def ver_carrito(request):
         try:
 
             if not unidades or unidades <= 0:
+
+                raise ValueError()
+
+            if tipo == 'CAJA' and not permite_caja:
+
                 raise ValueError()
 
             precio = producto.obtener_precio(
@@ -467,9 +502,10 @@ def ver_carrito(request):
             )
 
             if precio is None or precio <= 0:
+
                 raise ValueError()
 
-        except ValueError:
+        except (ValueError, ValidationError):
 
             carrito_valido = False
 
@@ -478,8 +514,10 @@ def ver_carrito(request):
                 'producto': producto,
                 'tipo_presentacion': tipo,
                 'cantidad': cantidad,
+                'permite_caja': permite_caja,
                 'disponible': False,
                 'subtotal': 0,
+                'stock': obtener_stock(producto),
             })
 
             continue
@@ -526,6 +564,8 @@ def ver_carrito(request):
             'tipo_precio': tipo_precio,
             'cantidad': cantidad,
             'precio': precio,
+            'permite_caja': permite_caja,
+            'unidades_por_presentacion': unidades,
             'unidades_totales': cantidad * unidades,
             'subtotal': subtotal,
             'stock': obtener_stock(producto),
@@ -539,6 +579,15 @@ def ver_carrito(request):
         'carrito_valido': carrito_valido and bool(items),
     }
 
+    return contexto
+
+
+# ----------------- Ver Carrito -----------------
+
+def ver_carrito(request):
+
+    contexto = obtener_datos_carrito(request)
+
     return render(
         request,
         'catalogo/carrito/carrito.html',
@@ -546,7 +595,7 @@ def ver_carrito(request):
     )
 
 
-# ----------------- Actualizar Cantidad -----------------
+# ----------------- Actualizar Carrito -----------------
 
 @require_POST
 def actualizar_carrito(request, clave):
@@ -562,20 +611,26 @@ def actualizar_carrito(request, clave):
 
         return redirect('ver_carrito')
 
-    formulario = CantidadForm(request.POST)
+    # Validar formulario
+
+    formulario = ActualizarCarritoForm(request.POST)
 
     if not formulario.is_valid():
 
         messages.error(
             request,
-            'Ingrese una cantidad válida.'
+            'Seleccione una presentación y cantidad válida.'
         )
 
         return redirect('ver_carrito')
 
     cantidad = formulario.cleaned_data['cantidad']
 
+    tipo = formulario.cleaned_data['tipo_presentacion']
+
     item = carrito[clave]
+
+    # Obtener producto
 
     producto = Producto.objects.filter(
         id=item['producto_id'],
@@ -591,7 +646,34 @@ def actualizar_carrito(request, clave):
 
         return redirect('ver_carrito')
 
-    tipo = item['tipo_presentacion']
+    # Validar disponibilidad por caja
+
+    if tipo == 'CAJA' and not disponible_por_caja(producto):
+
+        messages.error(
+            request,
+            'Este producto no está disponible por caja.'
+        )
+
+        return redirect('ver_carrito')
+
+    # Crear clave segun la presentacion seleccionada
+
+    nueva_clave = f'{producto.id}_{tipo}'
+
+    # Crear copia del carrito para realizar los cambios
+
+    carrito_actualizado = carrito.copy()
+
+    # Eliminar la presentacion anterior de la copia
+
+    del carrito_actualizado[clave]
+
+    # Acumular cantidad si la nueva presentacion ya existe
+
+    if nueva_clave in carrito_actualizado:
+
+        cantidad += carrito_actualizado[nueva_clave]['cantidad']
 
     # Validar presentacion y precio
 
@@ -602,15 +684,20 @@ def actualizar_carrito(request, clave):
             tipo
         )
 
-        precio = producto.obtener_precio(cantidad, tipo)
+        precio = producto.obtener_precio(
+            cantidad,
+            tipo
+        )
 
         if not unidades or unidades <= 0:
+
             raise ValueError()
 
         if precio is None or precio <= 0:
+
             raise ValueError()
 
-    except ValueError:
+    except (ValueError, ValidationError):
 
         messages.error(
             request,
@@ -619,10 +706,10 @@ def actualizar_carrito(request, clave):
 
         return redirect('ver_carrito')
 
-    # Validar stock disponible
+    # Validar stock con la nueva presentacion
 
     if not validar_stock_carrito(
-        carrito,
+        carrito_actualizado,
         producto,
         tipo,
         cantidad
@@ -635,15 +722,21 @@ def actualizar_carrito(request, clave):
 
         return redirect('ver_carrito')
 
-    # Actualizar cantidad
+    # Guardar producto con la nueva presentacion
 
-    carrito[clave]['cantidad'] = cantidad
+    carrito_actualizado[nueva_clave] = {
+        'producto_id': producto.id,
+        'tipo_presentacion': tipo,
+        'cantidad': cantidad,
+    }
 
-    request.session['carrito'] = carrito
+    # Actualizar sesion despues de validar
+
+    request.session['carrito'] = carrito_actualizado
 
     messages.success(
         request,
-        'Cantidad actualizada correctamente.'
+        'Producto actualizado correctamente.'
     )
 
     return redirect('ver_carrito')
@@ -683,3 +776,156 @@ def vaciar_carrito(request):
     )
 
     return redirect('ver_carrito')
+
+
+# ----------------- Generar Cotizacion -----------------
+
+def generar_cotizacion(request):
+
+    contexto = obtener_datos_carrito(request)
+
+    # Validar que el carrito tenga productos disponibles
+
+    if not contexto['carrito_valido']:
+
+        messages.error(
+            request,
+            'Revise los productos de su carrito antes de cotizar.'
+        )
+
+        return redirect('ver_carrito')
+
+    if request.method == 'POST':
+
+        formulario_cliente = ClienteForm(request.POST)
+
+        formulario_cotizacion = CotizacionForm(request.POST)
+
+        if (
+            formulario_cliente.is_valid()
+            and formulario_cotizacion.is_valid()
+        ):
+
+            # Guardar todos los registros en una transaccion
+
+            with transaction.atomic():
+
+                # Guardar datos del cliente
+
+                cliente = formulario_cliente.save()
+
+                # Crear cotizacion
+
+                cotizacion = Cotizacion.objects.create(
+                    cliente=cliente,
+                    observacion=formulario_cotizacion.cleaned_data[
+                        'observacion'
+                    ]
+                )
+
+                # Guardar productos de la cotizacion
+
+                for item in contexto['items']:
+
+                    DetalleCotizacion.objects.create(
+                        cotizacion=cotizacion,
+                        producto=item['producto'],
+                        tipo_presentacion=item['tipo_presentacion'],
+                        cantidad=item['cantidad'],
+                        precio_aplicado=item['precio'],
+                        unidades_por_presentacion=item[
+                            'unidades_por_presentacion'
+                        ]
+                    )
+
+            # Autorizar consulta desde la sesion actual
+
+            cotizaciones_autorizadas = request.session.get(
+                'cotizaciones_autorizadas',
+                []
+            )
+
+            cotizaciones_autorizadas.append(
+                str(cotizacion.codigo)
+            )
+
+            request.session['cotizaciones_autorizadas'] = (
+                cotizaciones_autorizadas
+            )
+
+            # Vaciar carrito despues de guardar
+
+            request.session['carrito'] = {}
+
+            messages.success(
+                request,
+                'Cotización generada correctamente.'
+            )
+
+            return redirect(
+                'cotizacion_detalle',
+                codigo=cotizacion.codigo
+            )
+
+    else:
+
+        formulario_cliente = ClienteForm()
+
+        formulario_cotizacion = CotizacionForm()
+
+    contexto['formulario_cliente'] = formulario_cliente
+
+    contexto['formulario_cotizacion'] = formulario_cotizacion
+
+    return render(
+        request,
+        'catalogo/cotizacion/cotizacion_form.html',
+        contexto
+    )
+
+
+# ----------------- Detalle Cotizacion -----------------
+
+def cotizacion_detalle(request, codigo):
+
+    # Comprobar autorizacion de la sesion
+
+    cotizaciones_autorizadas = request.session.get(
+        'cotizaciones_autorizadas',
+        []
+    )
+
+    if str(codigo) not in cotizaciones_autorizadas:
+
+        messages.error(
+            request,
+            'No tiene acceso a esta cotización.'
+        )
+
+        return redirect('home')
+
+    # Obtener cotizacion registrada
+
+    cotizacion = get_object_or_404(
+        Cotizacion,
+        codigo=codigo
+    )
+
+    # Obtener productos cotizados
+
+    detalles = cotizacion.detalles.select_related(
+        'producto'
+    ).all()
+
+    contexto = {
+        'cotizacion': cotizacion,
+        'detalles': detalles,
+        'cliente': cotizacion.cliente,
+        'total': cotizacion.total,
+    }
+
+    return render(
+        request,
+        'catalogo/cotizacion/cotizacion_detalle.html',
+        contexto
+    )

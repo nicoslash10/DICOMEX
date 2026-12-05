@@ -27,4 +27,11 @@ urlpatterns = [
 
     path('carrito/vaciar/', views.vaciar_carrito, name='vaciar_carrito'),
 
+    # URLs para Cotizaciones
+
+    path('cotizacion/generar/', views.generar_cotizacion, name='generar_cotizacion'),
+
+    path('cotizacion/<uuid:codigo>/', views.cotizacion_detalle, name='cotizacion_detalle'),
+
 ]
+

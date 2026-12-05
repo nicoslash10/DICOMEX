@@ -33,5 +33,9 @@ urlpatterns = [
 
     path('cotizacion/<uuid:codigo>/', views.cotizacion_detalle, name='cotizacion_detalle'),
 
+    # URL para Descargar Cotizacion PDF
+
+    path('cotizacion/<uuid:codigo>/pdf/', views.descargar_cotizacion_pdf, name='descargar_cotizacion_pdf'),
+
 ]
 

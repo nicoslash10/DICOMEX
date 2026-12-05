@@ -1,0 +1,603 @@
+
+{% extends 'catalogo/base.html' %}
+{% load static %}
+{% load l10n %}
+
+{% block title %}Mi cotización | DICOMEX{% endblock %}
+
+{% block content %}
+
+<!-- Navegacion -->
+<nav aria-label="breadcrumb">
+
+    <ol class="breadcrumb">
+
+        <li class="breadcrumb-item">
+
+            <a href="{% url 'home' %}">Inicio</a>
+
+        </li>
+
+        <li class="breadcrumb-item">
+
+            <a href="{% url 'producto-list' %}">Catálogo</a>
+
+        </li>
+
+        <li class="breadcrumb-item active">
+
+            Mi cotización
+
+        </li>
+
+    </ol>
+
+</nav>
+
+
+<!-- Encabezado -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+
+    <div>
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-cart3"></i>
+
+            Mi cotización
+
+        </h2>
+
+        <p class="text-secondary mb-2">
+
+            Revisa los productos seleccionados antes de generar tu cotización.
+
+        </p>
+
+    </div>
+
+    <a href="{% url 'producto-list' %}"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left"></i>
+
+        Seguir cotizando
+
+    </a>
+
+</div>
+
+
+{% if items %}
+
+    <!-- Advertencia de disponibilidad -->
+    {% if not carrito_valido %}
+
+        <div class="alert alert-warning">
+
+            <i class="bi bi-exclamation-triangle-fill"></i>
+
+            Algunos productos presentan problemas de disponibilidad,
+            precio o stock. Revisa las cantidades o elimina los
+            productos que no estén disponibles.
+
+        </div>
+
+    {% endif %}
+
+
+    <div class="row g-4">
+
+        <!-- Productos del carrito -->
+        <div class="col-12 col-xl-8">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+
+                        Productos seleccionados
+
+                        <span class="badge bg-warning text-dark">
+
+                            {{ items|length }}
+
+                        </span>
+
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    {% for item in items %}
+
+                        <div class="border rounded p-3 mb-3">
+
+                            <div class="row g-3 align-items-center">
+
+                                <!-- Imagen del producto -->
+                                <div class="col-12 col-sm-3 col-md-2">
+
+                                    <div class="border rounded p-2 d-flex align-items-center justify-content-center"
+                                         style="height: 110px;">
+
+                                        {% if item.producto.imagen %}
+
+                                            <img src="{{ item.producto.imagen.url }}"
+                                                 alt="{{ item.producto.nombre }}"
+                                                 class="img-fluid"
+                                                 style="max-height: 100px; object-fit: contain;">
+
+                                        {% else %}
+
+                                            <i class="bi bi-image fs-1 text-secondary"></i>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Informacion del producto -->
+                                <div class="col-12 col-sm-9 col-md-5">
+
+                                    {% if item.producto %}
+
+                                        <h6 class="fw-bold mb-1">
+
+                                            <a href="{% url 'producto-detail' item.producto.id %}"
+                                               class="text-dark text-decoration-none">
+
+                                                {{ item.producto.nombre }}
+
+                                            </a>
+
+                                        </h6>
+
+                                        <small class="text-secondary d-block">
+
+                                            Marca: {{ item.producto.marca.nombre }}
+
+                                        </small>
+
+
+                                        <!-- Tipo de presentacion -->
+                                        {% if item.tipo_presentacion == 'CAJA' %}
+
+                                            <span class="badge bg-dark mt-2">
+
+                                                Caja
+
+                                            </span>
+
+                                            <small class="text-secondary d-block mt-1">
+
+                                                {{ item.producto.unidades_por_caja }} unidades por caja
+
+                                            </small>
+
+                                        {% elif item.tipo_presentacion == 'UNIDAD' %}
+
+                                            <span class="badge bg-secondary mt-2">
+
+                                                Unidad
+
+                                            </span>
+
+                                        {% endif %}
+
+
+                                        <!-- Tipo de precio -->
+                                        {% if item.tipo_precio %}
+
+                                            <small class="text-success fw-bold d-block mt-2">
+
+                                                {{ item.tipo_precio }}
+
+                                            </small>
+
+                                        {% endif %}
+
+
+                                        <!-- Stock disponible -->
+                                        {% if item.disponible %}
+
+                                            <small class="text-success d-block">
+
+                                                <i class="bi bi-check-circle"></i>
+
+                                                Stock disponible: {{ item.stock }} unidades
+
+                                            </small>
+
+                                        {% else %}
+
+                                            <small class="text-danger d-block mt-2">
+
+                                                <i class="bi bi-exclamation-circle"></i>
+
+                                                Revisar disponibilidad o cantidad.
+
+                                            </small>
+
+                                        {% endif %}
+
+                                    {% else %}
+
+                                        <h6 class="text-danger fw-bold">
+
+                                            Producto no disponible
+
+                                        </h6>
+
+                                        <small class="text-secondary">
+
+                                            Este producto ya no se encuentra disponible
+                                            en el catálogo.
+
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- Cantidad -->
+                                <div class="col-6 col-md-3">
+
+                                    {% if item.producto and item.precio %}
+
+                                        <form method="POST"
+                                              action="{% url 'actualizar_carrito' item.clave %}">
+
+                                            {% csrf_token %}
+
+                                            <label for="cantidad_{{ item.clave }}"
+                                                   class="form-label fw-bold">
+
+                                                Cantidad
+
+                                            </label>
+
+                                            <div class="input-group input-group-sm">
+
+                                                <input type="number"
+                                                       name="cantidad"
+                                                       id="cantidad_{{ item.clave }}"
+                                                       class="form-control"
+                                                       min="1"
+                                                       value="{{ item.cantidad|unlocalize }}"
+                                                       required>
+
+                                                <button type="submit"
+                                                        class="btn btn-outline-secondary"
+                                                        title="Actualizar cantidad"
+                                                        aria-label="Actualizar cantidad">
+
+                                                    <i class="bi bi-arrow-repeat"></i>
+
+                                                </button>
+
+                                            </div>
+
+                                        </form>
+
+                                        <small class="text-secondary d-block mt-2">
+
+                                            Total: {{ item.unidades_totales }} unidades
+
+                                        </small>
+
+                                    {% else %}
+
+                                        <small class="text-secondary">
+
+                                            Cantidad: {{ item.cantidad }}
+
+                                        </small>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                <!-- Eliminar producto -->
+                                <div class="col-6 col-md-2 text-end">
+
+                                    <form method="POST"
+                                          action="{% url 'eliminar_carrito' item.clave %}">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger btn-sm"
+                                                title="Eliminar producto"
+                                                aria-label="Eliminar producto">
+
+                                            <i class="bi bi-trash"></i>
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+
+                            <hr>
+
+
+                            <!-- Precio y subtotal -->
+                            <div class="row align-items-center">
+
+                                <div class="col-6">
+
+                                    <small class="text-secondary d-block">
+
+                                        Precio por presentación
+
+                                    </small>
+
+                                    {% if item.precio %}
+
+                                        <strong>
+
+                                            ${{ item.precio|localize }}
+
+                                        </strong>
+
+                                    {% else %}
+
+                                        <strong class="text-danger">
+
+                                            No disponible
+
+                                        </strong>
+
+                                    {% endif %}
+
+                                </div>
+
+                                <div class="col-6 text-end">
+
+                                    <small class="text-secondary d-block">
+
+                                        Subtotal
+
+                                    </small>
+
+                                    <h5 class="fw-bold text-success mb-0">
+
+                                        ${{ item.subtotal|localize }}
+
+                                    </h5>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+
+                    <!-- Vaciar carrito -->
+                    <form method="POST"
+                          action="{% url 'vaciar_carrito' %}"
+                          onsubmit="return confirm('¿Está seguro de vaciar la cotización?');">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="btn btn-outline-danger">
+
+                            <i class="bi bi-trash"></i>
+
+                            Vaciar cotización
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Resumen de cotizacion -->
+        <div class="col-12 col-xl-4">
+
+            <div class="card shadow-sm">
+
+                <div class="card-header bg-white py-3">
+
+                    <h5 class="fw-bold mb-0">
+
+                        <i class="bi bi-file-earmark-text"></i>
+
+                        Resumen de cotización
+
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Productos seleccionados</span>
+
+                        <strong>{{ items|length }}</strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Cantidad de presentaciones</span>
+
+                        <strong>{{ total_productos }}</strong>
+
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-3">
+
+                        <span>Subtotal</span>
+
+                        <strong>
+
+                            ${{ total|localize }}
+
+                        </strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+
+                        <h5 class="fw-bold mb-0">
+
+                            Total estimado
+
+                        </h5>
+
+                        <h3 class="text-success fw-bold mb-0">
+
+                            ${{ total|localize }}
+
+                        </h3>
+
+                    </div>
+
+
+                    <!-- Generar cotizacion -->
+                    {% if carrito_valido %}
+
+                        <button type="button"
+                                class="btn btn-warning btn-lg w-100 mb-2"
+                                disabled>
+
+                            <i class="bi bi-file-earmark-pdf"></i>
+
+                            Generar cotización
+
+                        </button>
+
+                        <small class="text-secondary d-block text-center">
+
+                            Generación de cotizaciones próximamente disponible.
+
+                        </small>
+
+                    {% else %}
+
+                        <button type="button"
+                                class="btn btn-secondary btn-lg w-100 mb-2"
+                                disabled>
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                            Revisar productos
+
+                        </button>
+
+                        <small class="text-danger d-block text-center">
+
+                            Debes corregir los productos antes de continuar.
+
+                        </small>
+
+                    {% endif %}
+
+
+                    <a href="{% url 'producto-list' %}"
+                       class="btn btn-outline-secondary w-100 mt-3">
+
+                        <i class="bi bi-plus-circle"></i>
+
+                        Agregar más productos
+
+                    </a>
+
+                </div>
+
+            </div>
+
+
+            <!-- Informacion importante -->
+            <div class="alert alert-light border mt-3">
+
+                <h6 class="fw-bold">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Información importante
+
+                </h6>
+
+                <small class="text-secondary">
+
+                    La cotización es de carácter informativo y está
+                    sujeta a la disponibilidad de los productos y
+                    a los precios vigentes.
+
+                    <br><br>
+
+                    Agregar productos a la cotización no genera una
+                    compra ni reserva unidades del inventario.
+
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+{% else %}
+
+    <!-- Carrito vacio -->
+    <div class="card shadow-sm">
+
+        <div class="card-body text-center py-5">
+
+            <i class="bi bi-cart-x display-1 text-secondary"></i>
+
+            <h3 class="fw-bold mt-4">
+
+                Tu cotización está vacía
+
+            </h3>
+
+            <p class="text-secondary">
+
+                Explora nuestro catálogo y agrega los productos
+                que deseas cotizar.
+
+            </p>
+
+            <a href="{% url 'producto-list' %}"
+               class="btn btn-warning btn-lg mt-2">
+
+                <i class="bi bi-grid"></i>
+
+                Explorar catálogo
+
+            </a>
+
+        </div>
+
+    </div>
+
+{% endif %}
+
+{% endblock content %}

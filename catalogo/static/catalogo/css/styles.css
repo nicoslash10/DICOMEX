@@ -1,3 +1,4 @@
+
 /* ---------------- Estilos generales ---------------- */
 
 body {
@@ -56,6 +57,17 @@ main {
 
 .navbar form .btn {
     border-radius: 0 6px 6px 0;
+}
+
+
+/* ---------------- Contador del carrito ---------------- */
+
+.navbar .nav-link .badge {
+    font-size: 12px;
+    min-width: 23px;
+    padding: 5px 7px;
+    margin-left: 3px;
+    vertical-align: middle;
 }
 
 
@@ -171,6 +183,38 @@ main {
 }
 
 
+/* ---------------- Acciones de productos ---------------- */
+
+.producto-card .d-flex.gap-2.mt-auto > a,
+.producto-card .d-flex.gap-2.mt-auto > form {
+    flex: 1 1 0 !important;
+    min-width: 0;
+}
+
+.producto-card .d-flex.gap-2.mt-auto .btn {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    padding: 10px;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease;
+}
+
+.producto-card .d-flex.gap-2.mt-auto .btn i {
+    font-size: 21px;
+}
+
+.producto-card .d-flex.gap-2.mt-auto .btn:disabled {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #6c757d;
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+
 /* ---------------- Botones ---------------- */
 
 .btn-warning {
@@ -195,6 +239,17 @@ main {
     color: white;
     background-color: #1600e8;
     border-color: #1600e8;
+}
+
+.btn-outline-primary:active {
+    background-color: #080b80 !important;
+    border-color: #080b80 !important;
+    color: white !important;
+}
+
+.btn:focus-visible {
+    outline: 2px solid #1600e8;
+    outline-offset: 3px;
 }
 
 
@@ -278,6 +333,30 @@ aside .form-label {
 }
 
 
+/* ---------------- Cotizador ---------------- */
+
+#tipo_precio {
+    color: #198754;
+    text-align: right;
+}
+
+#precio_aplicado {
+    color: #1600e8;
+}
+
+#subtotal {
+    font-size: 26px;
+}
+
+#id_cantidad {
+    text-align: center;
+}
+
+#id_tipo_presentacion {
+    min-height: 38px;
+}
+
+
 /* ---------------- Disponibilidad ---------------- */
 
 .text-success {
@@ -286,6 +365,53 @@ aside .form-label {
 
 .text-danger {
     color: #dc3545 !important;
+}
+
+
+/* ---------------- Carrito de cotizaciones ---------------- */
+
+form[action*="carrito"] .input-group .form-control {
+    text-align: center;
+    min-width: 0;
+}
+
+form[action*="carrito"] .btn-outline-danger {
+    transition: background-color 0.2s ease,
+                color 0.2s ease;
+}
+
+
+/* ---------------- Notificaciones Notyf ---------------- */
+
+.notyf {
+    z-index: 1100;
+    padding: 20px;
+}
+
+.notyf__toast {
+    border-radius: 10px;
+    max-width: 380px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+}
+
+.notyf__message {
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.notyf__icon {
+    font-size: 20px;
+}
+
+.notyf__dismiss-btn {
+    opacity: 0.85;
+}
+
+.notyf__dismiss-btn:hover {
+    opacity: 1;
 }
 
 
@@ -374,12 +500,33 @@ aside .form-label {
         font-size: 22px;
     }
 
+    .producto-card .d-flex.gap-2.mt-auto .btn {
+        min-height: 44px;
+    }
+
     .detalle-imagen {
         min-height: 250px !important;
     }
 
     .detalle-imagen img {
         max-height: 250px !important;
+    }
+
+    #subtotal {
+        font-size: 23px;
+    }
+
+    .notyf {
+        padding: 12px;
+    }
+
+    .notyf__toast {
+        max-width: 100%;
+        border-radius: 8px;
+    }
+
+    .notyf__message {
+        font-size: 13px;
     }
 
     .footer-dicomex {

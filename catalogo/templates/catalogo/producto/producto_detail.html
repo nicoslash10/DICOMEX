@@ -1,3 +1,4 @@
+
 {% extends 'catalogo/base.html' %}
 {% load static %}
 {% load l10n %}
@@ -125,7 +126,9 @@
 
                     <!-- Descripcion -->
                     <h5 class="fw-bold">
+
                         Descripción
+
                     </h5>
 
                     <p>
@@ -177,13 +180,19 @@
 
                                 </h3>
 
+                                <small class="text-secondary">
+
+                                    Desde {{ producto.cantidad_minima_mayorista }} unidades
+
+                                </small>
+
                             </div>
 
                         </div>
 
 
                         <!-- Precio por caja -->
-                        {% if producto.precio_caja > 0 %}
+                        {% if producto.precio_caja > 0 and producto.unidades_por_caja > 0 %}
 
                             <div class="col-12">
 
@@ -219,21 +228,163 @@
                     <!-- Cotizador -->
                     {% if stock > 0 %}
 
-                        <button type="button"
-                                class="btn btn-warning btn-lg w-100 mb-2"
-                                disabled>
+                        <div class="border rounded p-3 mb-3">
 
-                            <i class="bi bi-file-earmark-text"></i>
+                            <h5 class="fw-bold mb-3">
 
-                            Agregar a cotización
+                                <i class="bi bi-file-earmark-text"></i>
 
-                        </button>
+                                Agregar a cotización
 
-                        <small class="text-secondary d-block text-center">
+                            </h5>
 
-                            Funcionalidad de cotización próximamente disponible.
+                            <form method="POST"
+                                  action="{% url 'agregar_carrito' producto.id %}">
 
-                        </small>
+                                {% csrf_token %}
+
+                                <div class="row g-3 mb-3">
+
+                                    <!-- Presentacion -->
+                                    <div class="col-12 col-sm-7">
+
+                                        <label for="id_tipo_presentacion"
+                                               class="form-label fw-bold">
+
+                                            Presentación
+
+                                        </label>
+
+                                        <select name="tipo_presentacion"
+                                                id="id_tipo_presentacion"
+                                                class="form-select"
+                                                required>
+
+                                            <option value="UNIDAD">
+
+                                                Unidad
+
+                                            </option>
+
+                                            {% if producto.precio_caja > 0 and producto.unidades_por_caja > 0 and stock >= producto.unidades_por_caja %}
+
+                                                <option value="CAJA">
+
+                                                    Caja de {{ producto.unidades_por_caja }} unidades
+
+                                                </option>
+
+                                            {% endif %}
+
+                                        </select>
+
+                                    </div>
+
+
+                                    <!-- Cantidad -->
+                                    <div class="col-12 col-sm-5">
+
+                                        <label for="id_cantidad"
+                                               class="form-label fw-bold">
+
+                                            Cantidad
+
+                                        </label>
+
+                                        <input type="number"
+                                               name="cantidad"
+                                               id="id_cantidad"
+                                               class="form-control"
+                                               min="1"
+                                               max="{{ stock|unlocalize }}"
+                                               value="1"
+                                               required>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Resumen del precio -->
+                                <div class="bg-light border rounded p-3 mb-3">
+
+                                    <div class="d-flex justify-content-between mb-2">
+
+                                        <span>Precio aplicado:</span>
+
+                                        <strong id="tipo_precio">
+
+                                            Precio unitario
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="d-flex justify-content-between mb-2">
+
+                                        <span>Precio por presentación:</span>
+
+                                        <strong id="precio_aplicado">
+
+                                            ${{ producto.precio_unitario|localize }}
+
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="d-flex justify-content-between">
+
+                                        <span>Unidades solicitadas:</span>
+
+                                        <strong id="unidades_solicitadas">
+
+                                            1
+
+                                        </strong>
+
+                                    </div>
+
+                                    <hr>
+
+                                    <div class="d-flex justify-content-between align-items-center">
+
+                                        <span class="fw-bold">
+
+                                            Subtotal estimado:
+
+                                        </span>
+
+                                        <h4 id="subtotal"
+                                            class="text-success fw-bold mb-0">
+
+                                            ${{ producto.precio_unitario|localize }}
+
+                                        </h4>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Boton agregar -->
+                                <button type="submit"
+                                        class="btn btn-warning btn-lg w-100 mb-2">
+
+                                    <i class="bi bi-cart-plus"></i>
+
+                                    Agregar a cotización
+
+                                </button>
+
+                            </form>
+
+                            <small class="text-secondary d-block text-center">
+
+                                El precio se calcula según la cantidad y presentación seleccionada.
+
+                            </small>
+
+                        </div>
 
                     {% else %}
 
@@ -246,6 +397,17 @@
                         </button>
 
                     {% endif %}
+
+
+                    <!-- Ver carrito -->
+                    <a href="{% url 'ver_carrito' %}"
+                       class="btn btn-outline-dark w-100 mt-2">
+
+                        <i class="bi bi-cart"></i>
+
+                        Ver mi cotización
+
+                    </a>
 
 
                     <!-- Volver -->
@@ -325,6 +487,14 @@
                             <th>Unidades por caja</th>
 
                             <td>{{ producto.unidades_por_caja }}</td>
+
+                        </tr>
+
+                        <tr>
+
+                            <th>Cantidad mínima mayorista</th>
+
+                            <td>{{ producto.cantidad_minima_mayorista }} unidades</td>
 
                         </tr>
 
@@ -431,6 +601,8 @@
 
                                 <p class="text-success mb-2">
 
+                                    <i class="bi bi-check-circle"></i>
+
                                     Stock: {{ p.inventario.stock }} unidades
 
                                 </p>
@@ -439,12 +611,20 @@
 
                                 <p class="text-danger mb-2">
 
+                                    <i class="bi bi-x-circle"></i>
+
                                     Producto agotado
 
                                 </p>
 
                             {% endif %}
 
+
+                            <small class="text-secondary">
+
+                                Precio unitario
+
+                            </small>
 
                             <h5 class="precio fw-bold">
 
@@ -454,20 +634,63 @@
 
                             <small>Precio mayorista:</small>
 
-                            <span class="text-success fw-bold mb-3">
+                            <span class="text-success fw-bold">
 
                                 ${{ p.precio_mayorista|localize }}
 
                             </span>
 
-                            <a href="{% url 'producto-detail' p.id %}"
-                               class="btn btn-warning w-100 mt-auto">
+                            <small class="text-secondary mb-3">
 
-                                <i class="bi bi-eye"></i>
+                                Desde {{ p.cantidad_minima_mayorista }} unidades
 
-                                Ver producto
+                            </small>
 
-                            </a>
+
+                            <!-- Botones de acciones -->
+                            <div class="d-flex gap-2 mt-auto">
+
+                                <!-- Ver detalle -->
+                                <a href="{% url 'producto-detail' p.id %}"
+                                   class="btn btn-outline-primary flex-fill"
+                                   title="Ver detalle del producto"
+                                   aria-label="Ver detalle de {{ p.nombre }}">
+
+                                    <i class="bi bi-eye fs-5"></i>
+
+                                </a>
+
+
+                                <!-- Agregar a cotizacion -->
+                                <form method="POST"
+                                      action="{% url 'agregar_carrito' p.id %}"
+                                      class="flex-fill">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="tipo_presentacion"
+                                           value="UNIDAD">
+
+                                    <input type="hidden"
+                                           name="cantidad"
+                                           value="1">
+
+                                    <button type="submit"
+                                            class="btn btn-warning w-100"
+                                            title="Agregar a cotización"
+                                            aria-label="Agregar {{ p.nombre }} a cotización"
+                                            {% if not p.inventario.stock or p.inventario.stock <= 0 %}
+                                                disabled
+                                            {% endif %}>
+
+                                        <i class="bi bi-cart-plus fs-5"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
 
                         </div>
 
@@ -483,4 +706,169 @@
 
 {% endif %}
 
+
+<!-- Datos para calcular precios -->
+{% if stock > 0 %}
+
+    <div id="datos_producto"
+         data-precio-unitario="{{ producto.precio_unitario|default_if_none:0|unlocalize }}"
+         data-precio-mayorista="{{ producto.precio_mayorista|default_if_none:0|unlocalize }}"
+         data-precio-caja="{{ producto.precio_caja|default_if_none:0|unlocalize }}"
+         data-minimo-mayorista="{{ producto.cantidad_minima_mayorista|unlocalize }}"
+         data-unidades-caja="{{ producto.unidades_por_caja|default_if_none:0|unlocalize }}"
+         data-stock="{{ stock|unlocalize }}"
+         hidden>
+    </div>
+
+{% endif %}
+
 {% endblock content %}
+
+
+{% block scripts %}
+
+    {% if stock > 0 %}
+
+        <!-- Calculo dinamico del precio -->
+        <script>
+
+            const datos = document.getElementById('datos_producto');
+
+            const precioUnitario = Number(datos.dataset.precioUnitario);
+
+            const precioMayorista = Number(datos.dataset.precioMayorista);
+
+            const precioCaja = Number(datos.dataset.precioCaja);
+
+            const minimoMayorista = Number(datos.dataset.minimoMayorista);
+
+            const unidadesCaja = Number(datos.dataset.unidadesCaja);
+
+            const stockDisponible = Number(datos.dataset.stock);
+
+            const presentacion = document.getElementById('id_tipo_presentacion');
+
+            const cantidadInput = document.getElementById('id_cantidad');
+
+
+            // Formato de moneda chilena
+
+            function formatoPrecio(precio) {
+
+                return '$' + precio.toLocaleString('es-CL');
+
+            }
+
+
+            // Actualizar precio y subtotal
+
+            function calcularSubtotal() {
+
+                let cantidad = parseInt(cantidadInput.value) || 0;
+
+                let precio = precioUnitario;
+
+                let unidades = cantidad;
+
+                let tipoPrecio = 'Precio unitario';
+
+                let cantidadMaxima = stockDisponible;
+
+
+                // Precio por caja
+
+                if (presentacion.value === 'CAJA') {
+
+                    cantidadMaxima = Math.floor(
+                        stockDisponible / unidadesCaja
+                    );
+
+                    precio = precioCaja;
+
+                    tipoPrecio = 'Precio por caja';
+
+                }
+
+
+                // Actualizar cantidad maxima
+
+                cantidadInput.max = cantidadMaxima;
+
+
+                if (cantidad > cantidadMaxima) {
+
+                    cantidad = cantidadMaxima;
+
+                    cantidadInput.value = cantidad;
+
+                }
+
+
+                // Evitar cantidades negativas en el resumen
+
+                if (cantidad < 0) {
+
+                    cantidad = 0;
+
+                }
+
+
+                // Calcular precio segun presentacion
+
+                if (presentacion.value === 'CAJA') {
+
+                    unidades = cantidad * unidadesCaja;
+
+                } else {
+
+                    unidades = cantidad;
+
+                    if (cantidad >= minimoMayorista) {
+
+                        precio = precioMayorista;
+
+                        tipoPrecio = 'Precio mayorista';
+
+                    }
+
+                }
+
+
+                // Calcular subtotal
+
+                const subtotal = precio * cantidad;
+
+
+                // Actualizar informacion visual
+
+                document.getElementById('tipo_precio').textContent =
+                    tipoPrecio;
+
+                document.getElementById('precio_aplicado').textContent =
+                    formatoPrecio(precio);
+
+                document.getElementById('unidades_solicitadas').textContent =
+                    unidades;
+
+                document.getElementById('subtotal').textContent =
+                    formatoPrecio(subtotal);
+
+            }
+
+
+            // Eventos del formulario
+
+            presentacion.addEventListener('change', calcularSubtotal);
+
+            cantidadInput.addEventListener('input', calcularSubtotal);
+
+
+            // Calculo inicial
+
+            calcularSubtotal();
+
+        </script>
+
+    {% endif %}
+
+{% endblock scripts %}

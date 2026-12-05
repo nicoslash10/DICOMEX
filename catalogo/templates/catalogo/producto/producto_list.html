@@ -1,3 +1,4 @@
+
 {% extends 'catalogo/base.html' %}
 {% load static %}
 {% load l10n %}
@@ -350,21 +351,71 @@
 
                             </small>
 
-                            <span class="text-success fw-bold mb-3">
+                            <span class="text-success fw-bold">
 
                                 ${{ p.precio_mayorista|localize }}
 
                             </span>
 
+                            <small class="text-secondary mb-3">
 
-                            <!-- Boton detalle -->
-                            <a href="{% url 'producto-detail' p.id %}"
-                               class="btn btn-warning w-100 mt-auto">
+                                Desde {{ p.cantidad_minima_mayorista }} unidades
 
-                                <i class="bi bi-eye"></i>
-                                Ver producto
+                            </small>
 
-                            </a>
+
+                            <!-- Botones de acciones -->
+                            <div class="d-flex gap-2 mt-auto">
+
+                                <!-- Ver detalle -->
+                                <a href="{% url 'producto-detail' p.id %}"
+                                   class="btn btn-outline-primary flex-fill"
+                                   title="Ver detalle del producto"
+                                   aria-label="Ver detalle de {{ p.nombre }}">
+
+                                    <i class="bi bi-eye fs-5"></i>
+
+                                </a>
+
+
+                                <!-- Agregar a cotizacion -->
+                                <form method="POST"
+                                      action="{% url 'agregar_carrito' p.id %}"
+                                      class="flex-fill">
+
+                                    {% csrf_token %}
+
+                                    <input type="hidden"
+                                           name="tipo_presentacion"
+                                           value="UNIDAD">
+
+                                    <input type="hidden"
+                                           name="cantidad"
+                                           value="1">
+
+                                    <input type="hidden"
+                                           name="origen"
+                                           value="catalogo">
+
+                                    <input type="hidden"
+                                           name="next"
+                                           value="{{ request.get_full_path }}">
+
+                                    <button type="submit"
+                                            class="btn btn-warning w-100"
+                                            title="Agregar a cotización"
+                                            aria-label="Agregar {{ p.nombre }} a cotización"
+                                            {% if not p.inventario.stock or p.inventario.stock <= 0 %}
+                                                disabled
+                                            {% endif %}>
+
+                                        <i class="bi bi-cart-plus fs-5"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
 
                         </div>
 

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -11,6 +12,9 @@
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+    <!-- Notyf CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
 
     <!-- CSS estatico -->
     {% load static %}
@@ -76,14 +80,22 @@
 
                         </li>
 
+                        <!-- Carrito de cotizaciones -->
                         <li class="nav-item">
 
-                            <span class="nav-link disabled" aria-disabled="true">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'ver_carrito' %}active{% endif %}"
+                               href="{% url 'ver_carrito' %}">
 
-                                <i class="bi bi-file-earmark-text"></i>
+                                <i class="bi bi-cart3"></i>
                                 Cotizar
 
-                            </span>
+                                <span class="badge bg-warning text-dark rounded-pill">
+
+                                    {{ request.session.carrito|length }}
+
+                                </span>
+
+                            </a>
 
                         </li>
 
@@ -140,36 +152,16 @@
 
     </header>
 
+
     <!-- Contenido principal -->
     <main class="container py-3 flex-grow-1">
-
-        <!-- Mensajes de Django -->
-        {% if messages %}
-
-            {% for message in messages %}
-
-                <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show"
-                     role="alert">
-
-                    {{ message }}
-
-                    <button type="button"
-                            class="btn-close"
-                            data-bs-dismiss="alert"
-                            aria-label="Cerrar">
-                    </button>
-
-                </div>
-
-            {% endfor %}
-
-        {% endif %}
 
         {% block content %}
 
         {% endblock content %}
 
     </main>
+
 
     <!-- Pie de pagina -->
     <footer class="footer-dicomex mt-auto" id="contacto">
@@ -214,8 +206,179 @@
 
     </footer>
 
+
     <!-- Bootstrap -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Notyf JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+
+
+    <!-- Mensajes de Django -->
+    <div id="mensajes-django" hidden>
+
+        {% if messages %}
+
+            {% for message in messages %}
+
+                <span data-nivel="{{ message.level_tag }}">
+                    {{ message }}
+                </span>
+
+            {% endfor %}
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- Configuracion de Notyf -->
+    <script>
+
+        const notyf = typeof Notyf !== 'undefined'
+            ? new Notyf({
+
+                duration: 3000,
+
+                dismissible: true,
+
+                ripple: true,
+
+                position: {
+                    x: 'right',
+                    y: 'top'
+                },
+
+                types: [
+
+                    {
+                        type: 'success',
+                        background: '#198754'
+                    },
+
+                    {
+                        type: 'error',
+                        background: '#DC3545'
+                    },
+
+                    {
+                        type: 'warning',
+                        background: '#D97706',
+                        icon: {
+                            className: 'bi bi-exclamation-triangle-fill',
+                            tagName: 'i',
+                            color: '#FFFFFF'
+                        }
+                    },
+
+                    {
+                        type: 'info',
+                        background: '#0D6EFD',
+                        icon: {
+                            className: 'bi bi-info-circle-fill',
+                            tagName: 'i',
+                            color: '#FFFFFF'
+                        }
+                    }
+
+                ]
+
+            })
+            : null;
+
+
+        // Obtener mensajes enviados desde Django
+
+        const mensajes = document.querySelectorAll(
+            '#mensajes-django span'
+        );
+
+
+        // Mostrar notificaciones
+
+        mensajes.forEach(function(mensaje) {
+
+            const nivel = mensaje.dataset.nivel;
+
+            const texto = mensaje.textContent.trim();
+
+            // Escapar contenido antes de enviarlo a Notyf
+
+            const contenido = document.createElement('span');
+
+            contenido.textContent = texto;
+
+
+            // Mostrar alerta alternativa si Notyf no carga
+
+            if (!notyf) {
+
+                const alerta = document.createElement('div');
+
+                const tipo = nivel === 'error' ? 'danger' :
+                    ['success', 'warning', 'info'].includes(nivel)
+                    ? nivel : 'info';
+
+                alerta.className = 'alert alert-' + tipo;
+
+                alerta.textContent = texto;
+
+                document.querySelector('main').prepend(alerta);
+
+                setTimeout(function() {
+                    alerta.remove();
+                }, 3000);
+
+                return;
+
+            }
+
+
+            // Notificacion de exito
+
+            if (nivel === 'success') {
+
+                notyf.success(contenido.innerHTML);
+
+            }
+
+
+            // Notificacion de error
+
+            else if (nivel === 'error') {
+
+                notyf.error(contenido.innerHTML);
+
+            }
+
+
+            // Notificacion de advertencia
+
+            else if (nivel === 'warning') {
+
+                notyf.open({
+                    type: 'warning',
+                    message: contenido.innerHTML
+                });
+
+            }
+
+
+            // Notificacion informativa
+
+            else {
+
+                notyf.open({
+                    type: 'info',
+                    message: contenido.innerHTML
+                });
+
+            }
+
+        });
+
+    </script>
+
 
     {% block scripts %}
 

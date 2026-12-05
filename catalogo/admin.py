@@ -1,6 +1,17 @@
+
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Categoria, Marca, Fabricante, Producto, Inventario
+
+from .models import (
+    Categoria,
+    Marca,
+    Fabricante,
+    Producto,
+    Inventario,
+    Cliente,
+    Cotizacion,
+    DetalleCotizacion,
+)
 
 
 # ---------------- Personalizacion ----------------
@@ -59,6 +70,7 @@ class ProductoAdmin(admin.ModelAdmin):
         'fabricante',
         'mostrar_precio_unitario',
         'mostrar_precio_mayorista',
+        'cantidad_minima_mayorista',
         'mostrar_precio_caja',
         'mostrar_stock',
         'destacado',
@@ -188,3 +200,121 @@ class InventarioAdmin(admin.ModelAdmin):
         )
 
     estado_stock.short_description = 'Disponibilidad'
+
+
+# ---------------- Cliente ----------------
+
+@admin.register(Cliente)
+class ClienteAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'nombre',
+        'correo',
+        'telefono',
+        'creado',
+    )
+
+    search_fields = (
+        'nombre',
+        'correo',
+        'telefono',
+    )
+
+    ordering = ('nombre',)
+
+    readonly_fields = ('creado',)
+
+    list_per_page = 20
+
+
+# ---------------- Detalle Cotizacion ----------------
+
+class DetalleCotizacionInline(admin.TabularInline):
+
+    model = DetalleCotizacion
+
+    fields = (
+        'producto',
+        'tipo_presentacion',
+        'cantidad',
+        'unidades_por_presentacion',
+        'precio_aplicado',
+        'mostrar_subtotal',
+    )
+
+    readonly_fields = (
+        'producto',
+        'tipo_presentacion',
+        'cantidad',
+        'unidades_por_presentacion',
+        'precio_aplicado',
+        'mostrar_subtotal',
+    )
+
+    extra = 0
+
+    can_delete = False
+
+    def mostrar_subtotal(self, obj):
+        return f'${obj.subtotal:,}'.replace(',', '.')
+
+    mostrar_subtotal.short_description = 'Subtotal'
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+
+# ---------------- Cotizacion ----------------
+
+@admin.register(Cotizacion)
+class CotizacionAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'codigo',
+        'cliente',
+        'fecha',
+        'mostrar_total',
+    )
+
+    search_fields = (
+        'codigo',
+        'cliente__nombre',
+        'cliente__correo',
+    )
+
+    list_filter = ('fecha',)
+
+    ordering = ('-fecha',)
+
+    readonly_fields = (
+        'codigo',
+        'cliente',
+        'fecha',
+        'observacion',
+        'mostrar_total',
+    )
+
+    inlines = [DetalleCotizacionInline]
+
+    list_select_related = ('cliente',)
+
+    list_per_page = 20
+
+    def mostrar_total(self, obj):
+        return f'${obj.total:,}'.replace(',', '.')
+
+    mostrar_total.short_description = 'Total'
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

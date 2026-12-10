@@ -1,12 +1,21 @@
 # Variables de entorno
 .env
+.env.*
+!.env.example
+!.env.docker.example
 
 # Archivos de Python
 __pycache__/
 *.pyc
+*.pyo
 
 # Base de datos local
 db.sqlite3
+
+# Respaldos de PostgreSQL
+*.sql
+*.backup
+*.dump
 
 # Archivos multimedia
 media/
@@ -19,3 +28,7 @@ staticfiles/
 
 # Entorno virtual
 .venv/
+venv/
+
+# Archivos de registro
+*.log

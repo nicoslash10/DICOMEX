@@ -1,0 +1,1216 @@
+
+/* ---------------- Configuracion general ---------------- */
+
+:root {
+	--azul-dicomex: #1600e8;
+	--amarillo-dicomex: #ffd600;
+	--fondo-admin: #f4f5f9;
+	--texto-admin: #212529;
+
+	--ancho-sidebar: 15rem;
+	--alto-header: 4.0625rem;
+	--radio-sm: 0.375rem;
+	--radio-md: 0.5rem;
+	--radio-lg: 0.75rem;
+
+	--sombra-sm: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.04);
+	--transicion: 180ms ease;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	font-size: 100%;
+}
+
+body {
+	margin: 0;
+	background-color: var(--fondo-admin);
+	color: var(--texto-admin);
+	font-family: Arial, Helvetica, sans-serif;
+	-webkit-font-smoothing: antialiased;
+}
+
+
+/* ---------------- Encabezado ---------------- */
+
+.admin-header {
+	height: var(--alto-header);
+	background-color: var(--azul-dicomex);
+	color: white;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 1.5rem;
+	position: sticky;
+	top: 0;
+	z-index: 1030;
+	box-shadow: 0 0.125rem 0.3125rem rgba(0, 0, 0, 0.1);
+}
+
+
+/* ---------------- Logo DICOMEX ---------------- */
+
+.admin-logo {
+	display: flex;
+	align-items: center;
+	text-decoration: none;
+	flex-shrink: 0;
+}
+
+.logo-admin {
+	display: block;
+	width: 10.625rem;
+	max-width: 100%;
+	max-height: 3.4375rem;
+	height: auto;
+	object-fit: contain;
+}
+
+.admin-header-titulo {
+	font-size: 0.9375rem;
+	border-left: 1px solid rgba(255, 255, 255, 0.4);
+	padding-left: 1rem;
+}
+
+
+/* ---------------- Estructura administrativa ---------------- */
+
+.admin-layout {
+	display: flex;
+	min-height: calc(100vh - var(--alto-header));
+}
+
+.admin-content {
+	flex: 1;
+	min-width: 0;
+	padding: 1.875rem;
+}
+
+
+/* ---------------- Menu lateral ---------------- */
+
+.admin-sidebar {
+	width: var(--ancho-sidebar);
+	background-color: var(--azul-dicomex) !important;
+	color: white;
+	flex-shrink: 0;
+}
+
+.admin-sidebar .offcanvas-body {
+	background-color: var(--azul-dicomex) !important;
+	padding: 1.5rem 0.9375rem;
+	width: 100%;
+}
+
+.admin-menu-titulo {
+	color: rgba(255, 255, 255, 0.8);
+	font-size: 0.6875rem;
+	font-weight: bold;
+	letter-spacing: 0.0625rem;
+	padding-left: 0.75rem;
+	margin-bottom: 0.9375rem;
+}
+
+.admin-menu {
+	display: flex;
+	flex-direction: column;
+	gap: 0.375rem;
+}
+
+.admin-menu-link {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.75rem 0.875rem;
+	border-radius: var(--radio-md);
+	color: white;
+	text-decoration: none;
+	font-size: 0.9375rem;
+	transition: background-color var(--transicion);
+}
+
+.admin-menu-link i {
+	font-size: 1.1875rem;
+	width: 1.5rem;
+	text-align: center;
+	flex-shrink: 0;
+}
+
+.admin-menu-link:hover {
+	background-color: rgba(255, 255, 255, 0.15);
+	color: white;
+}
+
+.admin-menu-link.activo {
+	background-color: var(--amarillo-dicomex);
+	color: var(--texto-admin);
+	font-weight: bold;
+}
+
+.admin-menu-link.disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.admin-menu-link.disabled:hover {
+	background-color: transparent;
+}
+
+.admin-menu hr {
+	border-color: rgba(255, 255, 255, 0.4);
+	margin: 0.9375rem 0;
+}
+
+.admin-logout {
+	width: 100%;
+	border: none;
+	background-color: transparent;
+	text-align: left;
+}
+
+.admin-logout:hover {
+	background-color: #dc3545;
+	color: white;
+}
+
+
+/* ---------------- Tarjetas del dashboard ---------------- */
+
+.dashboard-card {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	background-color: white;
+	border: 1px solid #e9ecef;
+	border-radius: var(--radio-lg);
+	padding: 1.25rem;
+	height: 100%;
+	box-shadow: var(--sombra-sm);
+}
+
+.dashboard-icon {
+	width: 3.4375rem;
+	height: 3.4375rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: var(--radio-lg);
+	font-size: 1.5625rem;
+	flex-shrink: 0;
+}
+
+.icon-productos {
+	background-color: #eeecff;
+	color: var(--azul-dicomex);
+}
+
+.icon-categorias {
+	background-color: #e8f5e9;
+	color: #198754;
+}
+
+.icon-marcas {
+	background-color: #e7f1ff;
+	color: #0d6efd;
+}
+
+.icon-stock {
+	background-color: #fce8e8;
+	color: #dc3545;
+}
+
+.dashboard-label {
+	color: #6c757d;
+	font-size: 0.875rem;
+	margin-bottom: 0.25rem;
+}
+
+.dashboard-number {
+	font-size: 1.75rem;
+	font-weight: bold;
+	margin-bottom: 0;
+}
+
+
+/* ---------------- Tarjetas administrativas ---------------- */
+
+.admin-card {
+	background-color: white;
+	border: 1px solid #e9ecef;
+	border-radius: var(--radio-lg);
+	overflow: hidden;
+	box-shadow: var(--sombra-sm);
+}
+
+.admin-card-header {
+	padding: 1.25rem;
+	border-bottom: 1px solid #e9ecef;
+}
+
+.admin-card-header h5 {
+	font-size: 1.0625rem;
+}
+
+.admin-content .card {
+	border-radius: var(--radio-lg);
+}
+
+.admin-content .card-header {
+	border-bottom: 1px solid #e9ecef;
+	border-radius: var(--radio-lg) var(--radio-lg) 0 0;
+}
+
+.admin-content .card-footer {
+	border-top: 1px solid #e9ecef;
+	border-radius: 0 0 var(--radio-lg) var(--radio-lg);
+}
+
+.admin-content .card-header h5 {
+	font-size: 1.0625rem;
+}
+
+.admin-content .card-header h5 i {
+	margin-right: 0.3125rem;
+}
+
+
+/* ---------------- Tablas ---------------- */
+
+.admin-card .table th {
+	font-size: 0.8125rem;
+	color: #495057;
+	white-space: nowrap;
+	padding: 0.875rem;
+}
+
+.admin-card .table td {
+	font-size: 0.875rem;
+	padding: 0.75rem 0.875rem;
+}
+
+.dashboard-producto-img {
+	width: 2.625rem;
+	height: 2.625rem;
+	object-fit: contain;
+	border-radius: var(--radio-sm);
+	border: 1px solid #e9ecef;
+	background-color: white;
+}
+
+.dashboard-producto-placeholder {
+	width: 2.625rem;
+	height: 2.625rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #f1f3f5;
+	color: #6c757d;
+	border-radius: var(--radio-sm);
+	font-size: 1.25rem;
+	flex-shrink: 0;
+}
+
+
+/* ---------------- Tabla de productos ---------------- */
+
+.admin-content .card .table th {
+	font-size: 0.8125rem;
+	color: #495057;
+	font-weight: 600;
+	white-space: nowrap;
+	padding: 0.875rem 0.75rem;
+}
+
+.admin-content .card .table td {
+	font-size: 0.875rem;
+	padding: 0.75rem;
+	vertical-align: middle;
+}
+
+.admin-content .table-responsive {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.admin-content .table .badge {
+	font-size: 0.6875rem;
+	padding: 0.375rem 0.5625rem;
+	white-space: nowrap;
+}
+
+.admin-content .table .btn-sm {
+	width: 2.125rem;
+	height: 2.125rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 0.4375rem;
+	flex-shrink: 0;
+}
+
+.admin-content .table .btn-sm i {
+	font-size: 0.9375rem;
+}
+
+.admin-content .table td .fw-semibold {
+	overflow-wrap: anywhere;
+}
+
+
+/* ---------------- Imagenes del listado ---------------- */
+
+.admin-producto-imagen {
+	display: block;
+	width: 3.75rem;
+	height: 3.75rem;
+	object-fit: contain;
+	border: 1px solid #e9ecef;
+	border-radius: var(--radio-md);
+	background-color: white;
+	padding: 0.25rem;
+}
+
+.admin-producto-sin-imagen {
+	width: 3.75rem;
+	height: 3.75rem;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background-color: #f1f3f5;
+	color: #6c757d;
+	border: 1px solid #e9ecef;
+	border-radius: var(--radio-md);
+}
+
+
+/* ---------------- Formularios administrativos ---------------- */
+
+.admin-content .form-label {
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #495057;
+}
+
+.admin-content .form-control,
+.admin-content .form-select {
+	border-radius: 0.4375rem;
+	font-size: 0.875rem;
+	min-height: 2.5rem;
+}
+
+.admin-content .form-control:focus,
+.admin-content .form-select:focus {
+	border-color: var(--azul-dicomex);
+	box-shadow: 0 0 0 0.1875rem rgba(22, 0, 232, 0.12);
+}
+
+.admin-content textarea.form-control {
+	resize: vertical;
+	min-height: 6.25rem;
+}
+
+.admin-content .form-text {
+	font-size: 0.75rem;
+	color: #6c757d;
+}
+
+.admin-content .form-check-label {
+	font-size: 0.875rem;
+	cursor: pointer;
+}
+
+.admin-content .form-check-input {
+	cursor: pointer;
+}
+
+.admin-content .form-check-input:checked {
+	background-color: var(--azul-dicomex);
+	border-color: var(--azul-dicomex);
+}
+
+.admin-content .form-check-input:focus {
+	border-color: var(--azul-dicomex);
+	box-shadow: 0 0 0 0.1875rem rgba(22, 0, 232, 0.12);
+}
+
+.admin-content .invalid-feedback {
+	font-size: 0.8125rem;
+}
+
+.admin-content .form-control.is-invalid,
+.admin-content .form-select.is-invalid {
+	border-color: #dc3545;
+}
+
+.admin-content .form-control.is-invalid:focus,
+.admin-content .form-select.is-invalid:focus {
+	box-shadow: 0 0 0 0.1875rem rgba(220, 53, 69, 0.12);
+}
+
+.admin-content input[type="file"] {
+	max-width: 100%;
+}
+
+.admin-content .alert {
+	border-radius: var(--radio-md);
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+
+
+/* ---------------- Vista previa de imagen ---------------- */
+
+.admin-imagen-preview {
+	display: block;
+	width: 100%;
+	height: 13.75rem;
+	object-fit: contain;
+	background-color: white;
+	border: 1px solid #e9ecef;
+	padding: 0.75rem;
+}
+
+.admin-imagen-placeholder {
+	width: 100%;
+	min-height: 11.25rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.625rem;
+	background-color: #f8f9fa;
+	border: 0.125rem dashed #dee2e6;
+	border-radius: 0.625rem;
+	padding: 1.25rem;
+}
+
+.admin-imagen-placeholder i {
+	color: #adb5bd;
+}
+
+.admin-imagen-placeholder p {
+	font-size: 0.875rem;
+}
+
+
+/* ---------------- Navegacion del formulario ---------------- */
+
+.producto-breadcrumb {
+	font-size: 0.8125rem;
+	margin-bottom: 0;
+}
+
+.producto-breadcrumb a {
+	color: #646780;
+	text-decoration: none;
+}
+
+.producto-breadcrumb a:hover {
+	color: var(--azul-dicomex);
+	text-decoration: underline;
+}
+
+.producto-breadcrumb .breadcrumb-item.active {
+	color: #646780;
+}
+
+.producto-form-encabezado h2 {
+	font-size: 2rem;
+	color: #101124;
+	font-weight: 700;
+}
+
+.producto-form-encabezado p {
+	font-size: 1rem;
+	color: #555675 !important;
+}
+
+
+/* ---------------- Tarjeta del formulario de producto ---------------- */
+
+.producto-form-card {
+	background-color: white;
+	border: 1px solid #dfe1ee;
+	border-radius: var(--radio-lg);
+	box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.02);
+}
+
+.producto-form-card .card-body {
+	padding: 1.5rem;
+}
+
+.producto-formulario {
+	max-width: 87.5rem;
+	margin-bottom: 1.5625rem;
+}
+
+.producto-formulario .form-label {
+	color: #17182e;
+	font-size: 0.875rem;
+	font-weight: 600;
+	margin-bottom: 0.4375rem;
+}
+
+.producto-formulario .form-control,
+.producto-formulario .form-select {
+	min-height: 2.625rem;
+	border: 1px solid #d9dbe7;
+	border-radius: var(--radio-sm);
+	background-color: white;
+	color: #212529;
+	font-size: 0.875rem;
+}
+
+.producto-formulario .form-control::placeholder {
+	color: #85879b;
+}
+
+.producto-formulario .form-control:focus,
+.producto-formulario .form-select:focus {
+	border-color: var(--azul-dicomex);
+	box-shadow: 0 0 0 0.1875rem rgba(22, 0, 232, 0.08);
+}
+
+.producto-formulario .form-control.is-invalid,
+.producto-formulario .form-select.is-invalid {
+	border-color: #dc3545;
+}
+
+.producto-formulario .form-control.is-invalid:focus,
+.producto-formulario .form-select.is-invalid:focus {
+	box-shadow: 0 0 0 0.1875rem rgba(220, 53, 69, 0.12);
+}
+
+.producto-formulario textarea.form-control {
+	min-height: 5.3125rem;
+	height: 5.3125rem;
+	resize: vertical;
+}
+
+.producto-formulario .form-text {
+	color: #73768b;
+	font-size: 0.75rem;
+	line-height: 1.4;
+}
+
+.producto-formulario .asteriskField {
+	color: #495057;
+	margin-left: 0.1875rem;
+}
+
+
+/* ---------------- Selector de imagen del producto ---------------- */
+
+.producto-imagen-contenedor {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-height: 16.25rem;
+	width: 100%;
+	background-color: #f2f2fc;
+	border: 1px dashed #c8cbe5;
+	border-radius: 0.625rem;
+	padding: 1.25rem 0.9375rem;
+	text-align: center;
+}
+
+.producto-imagen-placeholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 6.25rem;
+}
+
+.producto-imagen-placeholder i {
+	font-size: 3.4375rem;
+	color: #9599d1;
+}
+
+.producto-imagen-contenedor .admin-imagen-preview {
+	width: 100%;
+	height: 11.875rem;
+	object-fit: contain;
+	border-radius: var(--radio-md);
+	border: 1px solid #e0e2ef;
+	background-color: white;
+	padding: 0.5rem;
+}
+
+.producto-imagen-contenedor .producto-btn-imagen {
+	background-color: var(--amarillo-dicomex);
+	border-color: var(--amarillo-dicomex);
+	color: #171717;
+	font-size: 0.8125rem;
+	font-weight: bold;
+	padding: 0.6875rem 1rem;
+	border-radius: var(--radio-md);
+	max-width: 100%;
+}
+
+.producto-imagen-contenedor .producto-btn-imagen:hover {
+	background-color: #e6c100;
+	border-color: #e6c100;
+}
+
+.producto-imagen-nombre {
+	color: #646780;
+	font-size: 0.75rem;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+
+.producto-imagen-contenedor small {
+	font-size: 0.6875rem;
+	line-height: 1.4;
+}
+
+
+/* ---------------- Campo de imagen de Django ---------------- */
+
+.producto-campo-imagen {
+	font-size: 0.75rem;
+	color: #646780;
+	overflow-wrap: anywhere;
+}
+
+.producto-campo-imagen .form-label {
+	font-size: 0.8125rem;
+}
+
+.producto-campo-imagen input[type="file"] {
+	font-size: 0.75rem;
+	width: 100%;
+	min-height: 2.25rem;
+}
+
+.producto-campo-imagen a {
+	color: var(--azul-dicomex);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+
+.producto-campo-imagen a:hover {
+	text-decoration: underline;
+}
+
+
+/* ---------------- Informacion de la imagen ---------------- */
+
+.producto-imagen-informacion h6 {
+	color: #17182e;
+	font-size: 0.875rem;
+	margin-bottom: 0.5rem;
+}
+
+.producto-imagen-informacion p {
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+
+/* ---------------- Informacion de precios ---------------- */
+
+.producto-info-precios {
+	background-color: #fff7d5;
+	color: #645000;
+	border-radius: 0.625rem;
+	padding: 1rem;
+}
+
+.producto-info-precios h6 {
+	font-size: 0.875rem;
+}
+
+.producto-info-precios p {
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+
+/* ---------------- Informacion de inventario ---------------- */
+
+.producto-info-stock {
+	background-color: #edf0ff;
+	color: #35458b;
+	border-radius: 0.625rem;
+	padding: 1rem;
+}
+
+.producto-info-stock h6 {
+	font-size: 0.875rem;
+}
+
+.producto-info-stock p {
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+
+
+/* ---------------- Secciones del formulario ---------------- */
+
+.producto-form-seccion {
+	border-top: 1px solid #e7e8f0;
+	padding-top: 1.125rem;
+	margin-top: 0.375rem;
+	margin-bottom: 0.625rem;
+}
+
+.producto-form-seccion h6 {
+	font-size: 0.9375rem;
+	color: #17182e;
+}
+
+.producto-form-seccion h6 i {
+	color: var(--azul-dicomex);
+}
+
+.producto-formulario .form-check {
+	margin-bottom: 0.625rem;
+}
+
+.producto-formulario .form-check-label {
+	color: #35364c;
+}
+
+
+/* ---------------- Botones del formulario ---------------- */
+
+.producto-form-acciones {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 0.9375rem;
+}
+
+.producto-form-acciones .producto-btn-cancelar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 8.75rem;
+	min-height: 2.75rem;
+	padding: 0.75rem 1.5625rem;
+	background-color: #e5e6fa;
+	border: 1px solid #e5e6fa;
+	border-radius: 0.5625rem;
+	color: #17175c;
+	font-size: 0.875rem;
+	font-weight: bold;
+}
+
+.producto-form-acciones .producto-btn-cancelar:hover {
+	background-color: #d5d7f4;
+	border-color: #d5d7f4;
+	color: #17175c;
+}
+
+.producto-form-acciones .producto-btn-guardar {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 11.25rem;
+	min-height: 2.75rem;
+	padding: 0.75rem 1.5625rem;
+	background-color: var(--amarillo-dicomex);
+	border-color: var(--amarillo-dicomex);
+	border-radius: 0.5625rem;
+	color: #171717;
+	font-size: 0.875rem;
+	font-weight: bold;
+}
+
+.producto-form-acciones .producto-btn-guardar:hover {
+	background-color: #e6c100;
+	border-color: #e6c100;
+}
+
+
+/* ---------------- Confirmacion de eliminacion ---------------- */
+
+.admin-imagen-eliminar {
+	width: 100%;
+	max-width: 11.25rem;
+	height: 11.25rem;
+	object-fit: contain;
+	background-color: white;
+	border: 1px solid #e9ecef;
+	padding: 0.625rem;
+}
+
+
+/* ---------------- Alertas de stock ---------------- */
+
+.stock-alerta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.9375rem 0;
+	border-bottom: 1px solid #e9ecef;
+}
+
+.stock-alerta:last-child {
+	border-bottom: none;
+}
+
+.stock-alerta p {
+	font-size: 0.875rem;
+}
+
+.stock-alerta .badge {
+	white-space: nowrap;
+}
+
+
+/* ---------------- Botones corporativos ---------------- */
+
+.btn-primary {
+	background-color: var(--azul-dicomex);
+	border-color: var(--azul-dicomex);
+}
+
+.btn-primary:hover {
+	background-color: #1200b8;
+	border-color: #1200b8;
+}
+
+.btn-primary:active {
+	background-color: #0e0099 !important;
+	border-color: #0e0099 !important;
+}
+
+.btn-warning {
+	background-color: var(--amarillo-dicomex);
+	border-color: var(--amarillo-dicomex);
+	color: var(--texto-admin);
+}
+
+.btn-warning:hover {
+	background-color: #e6c100;
+	border-color: #e6c100;
+}
+
+.btn-outline-primary {
+	color: var(--azul-dicomex);
+	border-color: var(--azul-dicomex);
+}
+
+.btn-outline-primary:hover {
+	background-color: var(--azul-dicomex);
+	border-color: var(--azul-dicomex);
+	color: white;
+}
+
+.btn-outline-warning {
+	color: #946200;
+	border-color: #ffc107;
+}
+
+.btn-outline-warning:hover {
+	background-color: var(--amarillo-dicomex);
+	border-color: var(--amarillo-dicomex);
+	color: var(--texto-admin);
+}
+
+.admin-content .btn {
+	border-radius: 0.4375rem;
+	font-size: 0.875rem;
+}
+
+.admin-content .btn:focus-visible {
+	outline: 0.125rem solid var(--azul-dicomex);
+	outline-offset: 0.1875rem;
+}
+
+.admin-menu-link:focus-visible {
+	outline: 0.125rem solid var(--amarillo-dicomex);
+	outline-offset: 0.125rem;
+}
+
+
+/* ---------------- Paginacion ---------------- */
+
+.admin-content .pagination .page-link {
+	color: var(--azul-dicomex);
+}
+
+.admin-content .pagination .page-item.active .page-link {
+	background-color: var(--azul-dicomex);
+	border-color: var(--azul-dicomex);
+	color: white;
+}
+
+.admin-content .pagination .page-item.disabled .page-link {
+	color: #adb5bd;
+	background-color: #f8f9fa;
+}
+
+.admin-content .pagination .page-link:focus {
+	box-shadow: 0 0 0 0.1875rem rgba(22, 0, 232, 0.12);
+}
+
+
+/* ---------------- Notificaciones Notyf ---------------- */
+
+.notyf {
+	z-index: 1100;
+	padding: 1.25rem;
+}
+
+.notyf__toast {
+	border-radius: 0.625rem;
+	max-width: 23.75rem;
+	box-shadow: 0 0.3125rem 1.125rem rgba(0, 0, 0, 0.18);
+}
+
+.notyf__message {
+	font-family: Arial, Helvetica, sans-serif;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+
+/* ---------------- Menu lateral en computadores ---------------- */
+
+@media (min-width: 992px) {
+
+	.admin-sidebar.offcanvas-lg {
+		width: var(--ancho-sidebar);
+		background-color: var(--azul-dicomex) !important;
+		position: sticky;
+		top: var(--alto-header);
+		height: calc(100vh - var(--alto-header));
+		align-self: flex-start;
+		overflow-y: auto;
+		overflow-x: hidden;
+	}
+
+	.admin-sidebar .offcanvas-body {
+		display: block;
+		padding: 1.5rem 0.9375rem;
+		background-color: var(--azul-dicomex) !important;
+	}
+
+}
+
+
+/* ---------------- Adaptacion a celulares y tablets ---------------- */
+
+@media (max-width: 991.98px) {
+
+	.admin-sidebar {
+		--bs-offcanvas-width: 16.25rem;
+		width: 16.25rem;
+		max-width: 100%;
+		background-color: var(--azul-dicomex) !important;
+	}
+
+	.admin-sidebar .offcanvas-header {
+		background-color: var(--azul-dicomex);
+		color: white;
+	}
+
+	.admin-content {
+		padding: 1.25rem;
+	}
+
+	.admin-header {
+		padding: 0 0.9375rem;
+	}
+
+	.logo-admin {
+		width: 9.375rem;
+		max-height: 3rem;
+	}
+
+	.admin-imagen-preview {
+		height: 12.5rem;
+	}
+
+	.producto-form-encabezado h2 {
+		font-size: 1.75rem;
+	}
+
+	.producto-imagen-contenedor {
+		min-height: 14.375rem;
+	}
+
+	.producto-imagen-contenedor .admin-imagen-preview {
+		height: 12.5rem;
+	}
+
+}
+
+
+/* ---------------- Pantallas pequenas ---------------- */
+
+@media (max-width: 575.98px) {
+
+	.admin-content {
+		padding: 0.9375rem;
+	}
+
+	.admin-header {
+		padding: 0 0.625rem;
+	}
+
+	.admin-header > .d-flex {
+		gap: 0.375rem !important;
+		min-width: 0;
+	}
+
+	.admin-header .admin-logo {
+		flex-shrink: 1;
+		min-width: 0;
+	}
+
+	.admin-header .dropdown {
+		min-width: 0;
+	}
+
+	.admin-header .dropdown-toggle {
+		max-width: 8.125rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 0.8125rem;
+	}
+
+	.logo-admin {
+		width: 7.5rem;
+		max-height: 2.5rem;
+	}
+
+	.admin-sidebar .logo-admin {
+		width: 10.625rem;
+		max-height: 3.4375rem;
+	}
+
+	.dashboard-card {
+		padding: 1rem;
+	}
+
+	.dashboard-number {
+		font-size: 1.5625rem;
+	}
+
+	.admin-card-header {
+		padding: 1rem;
+	}
+
+	.admin-content h2 {
+		font-size: 1.4375rem;
+	}
+
+	.admin-content .card-header h5 {
+		font-size: 1rem;
+	}
+
+	.admin-content .card .table th {
+		font-size: 0.75rem;
+		padding: 0.625rem;
+	}
+
+	.admin-content .card .table td {
+		font-size: 0.8125rem;
+		padding: 0.625rem;
+	}
+
+	.admin-producto-imagen,
+	.admin-producto-sin-imagen {
+		width: 3.125rem;
+		height: 3.125rem;
+	}
+
+	.admin-imagen-preview {
+		height: 11.25rem;
+	}
+
+	.admin-imagen-placeholder {
+		min-height: 9.375rem;
+	}
+
+	.admin-imagen-eliminar {
+		max-width: 9.375rem;
+		height: 9.375rem;
+	}
+
+	.admin-content .alert {
+		font-size: 0.8125rem;
+	}
+
+	.notyf {
+		padding: 0.75rem;
+	}
+
+	.notyf__toast {
+		max-width: 100%;
+	}
+
+	.notyf__message {
+		font-size: 0.8125rem;
+	}
+
+
+	/* Formulario de productos en celulares */
+
+	.producto-form-encabezado h2 {
+		font-size: 1.5625rem;
+	}
+
+	.producto-form-encabezado p {
+		font-size: 0.875rem;
+	}
+
+	.producto-form-card .card-body {
+		padding: 1rem !important;
+	}
+
+	.producto-imagen-contenedor {
+		min-height: 13.125rem;
+		padding: 0.9375rem;
+	}
+
+	.producto-imagen-placeholder {
+		min-height: 5rem;
+	}
+
+	.producto-imagen-placeholder i {
+		font-size: 2.8125rem;
+	}
+
+	.producto-imagen-contenedor .admin-imagen-preview {
+		height: 11.25rem;
+	}
+
+	.producto-info-precios,
+	.producto-info-stock {
+		padding: 0.875rem;
+	}
+
+	.producto-formulario .form-control,
+	.producto-formulario .form-select {
+		min-height: 2.625rem;
+		font-size: 0.875rem;
+	}
+
+	.producto-form-acciones {
+		flex-direction: column-reverse;
+		gap: 0.625rem;
+	}
+
+	.producto-form-acciones .producto-btn-cancelar,
+	.producto-form-acciones .producto-btn-guardar {
+		width: 100%;
+		min-width: 0;
+		min-height: 2.75rem;
+	}
+
+}

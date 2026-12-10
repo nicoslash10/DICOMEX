@@ -5,8 +5,27 @@ from django.conf.urls.static import static
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('', include('catalogo.urls')),
+
+	path('admin/', admin.site.urls),
+
+	path('', include('catalogo.urls')),
+
+	path('', include('autenticacion.urls')),
+
+	path('', include('administrador.urls')),
+
+	path('', include('carrito.urls')),
+
+	path('', include('cotizaciones.urls')),
+
+	path('', include('usuarios.urls')),
+
 ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+if settings.DEBUG:
+
+	urlpatterns += static(
+		settings.MEDIA_URL,
+		document_root=settings.MEDIA_ROOT
+	)

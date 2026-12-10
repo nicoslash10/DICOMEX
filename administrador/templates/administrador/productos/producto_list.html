@@ -1,0 +1,703 @@
+
+{% extends 'administrador/base_admin.html' %}
+
+{% load static %}
+{% load l10n %}
+
+{% block title %}Administración de productos{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado de la pagina -->
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+	<div>
+
+		<h2 class="fw-bold mb-1">
+			<i class="bi bi-box-seam"></i>
+			Productos
+		</h2>
+
+		<p class="text-muted mb-0">
+			Administra los productos disponibles en el catálogo.
+		</p>
+
+	</div>
+
+	{% if perms.catalogo.add_producto and perms.catalogo.add_inventario %}
+
+		<a href="{% url 'admin_producto_create' %}"
+		   class="btn btn-primary">
+
+			<i class="bi bi-plus-lg"></i>
+			Registrar producto
+
+		</a>
+
+	{% endif %}
+
+</div>
+
+
+<!-- Buscador y filtros -->
+
+<div class="card border-0 shadow-sm mb-4">
+
+	<div class="card-body">
+
+		<form method="get"
+			  action="{% url 'admin_producto_list' %}">
+
+			<div class="row g-3 align-items-end">
+
+				<!-- Buscador -->
+
+				<div class="col-lg-4 col-md-6">
+
+					<label for="q" class="form-label">
+						Buscar producto
+					</label>
+
+					<input type="search"
+						   id="q"
+						   name="q"
+						   class="form-control"
+						   placeholder="Nombre, marca o fabricante..."
+						   value="{{ query }}">
+
+				</div>
+
+
+				<!-- Categoria -->
+
+				<div class="col-lg-2 col-md-6">
+
+					<label for="categoria" class="form-label">
+						Categoría
+					</label>
+
+					<select name="categoria"
+							id="categoria"
+							class="form-select">
+
+						<option value="">
+							Todas
+						</option>
+
+						{% for categoria in categorias %}
+
+							<option value="{{ categoria.id }}"
+								{% if categoria_seleccionada == categoria.id|stringformat:"s" %}
+									selected
+								{% endif %}>
+
+								{{ categoria.nombre }}
+
+							</option>
+
+						{% endfor %}
+
+					</select>
+
+				</div>
+
+
+				<!-- Marca -->
+
+				<div class="col-lg-2 col-md-6">
+
+					<label for="marca" class="form-label">
+						Marca
+					</label>
+
+					<select name="marca"
+							id="marca"
+							class="form-select">
+
+						<option value="">
+							Todas
+						</option>
+
+						{% for marca in marcas %}
+
+							<option value="{{ marca.id }}"
+								{% if marca_seleccionada == marca.id|stringformat:"s" %}
+									selected
+								{% endif %}>
+
+								{{ marca.nombre }}
+
+							</option>
+
+						{% endfor %}
+
+					</select>
+
+				</div>
+
+
+				<!-- Estado -->
+
+				<div class="col-lg-2 col-md-6">
+
+					<label for="estado" class="form-label">
+						Estado
+					</label>
+
+					<select name="estado"
+							id="estado"
+							class="form-select">
+
+						<option value="">
+							Todos
+						</option>
+
+						<option value="visible"
+							{% if estado_seleccionado == 'visible' %}
+								selected
+							{% endif %}>
+
+							Visible
+
+						</option>
+
+						<option value="oculto"
+							{% if estado_seleccionado == 'oculto' %}
+								selected
+							{% endif %}>
+
+							Oculto
+
+						</option>
+
+					</select>
+
+				</div>
+
+
+				<!-- Botones de filtros -->
+
+				<div class="col-lg-2">
+
+					<div class="d-flex gap-2">
+
+						<button type="submit"
+								class="btn btn-primary flex-grow-1">
+
+							<i class="bi bi-search"></i>
+							Buscar
+
+						</button>
+
+						<a href="{% url 'admin_producto_list' %}"
+						   class="btn btn-outline-secondary"
+						   title="Limpiar filtros"
+						   aria-label="Limpiar filtros">
+
+							<i class="bi bi-arrow-clockwise"></i>
+
+						</a>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</form>
+
+	</div>
+
+</div>
+
+
+<!-- Listado de productos -->
+
+<div class="card border-0 shadow-sm">
+
+	<div class="card-header bg-white py-3">
+
+		<div class="d-flex justify-content-between align-items-center">
+
+			<h5 class="mb-0 fw-bold">
+				Listado de productos
+			</h5>
+
+			<span class="badge bg-primary">
+
+				{{ total_productos }} productos
+
+			</span>
+
+		</div>
+
+	</div>
+
+
+	<div class="card-body p-0">
+
+		<div class="table-responsive">
+
+			<table class="table table-hover align-middle mb-0">
+
+				<thead class="table-light">
+
+					<tr>
+
+						<th class="ps-3">Imagen</th>
+
+						<th>Producto</th>
+
+						<th>Categoría</th>
+
+						<th>Marca</th>
+
+						<th>Precio unidad</th>
+
+						<th>Precio mayorista</th>
+
+						<th>Precio caja</th>
+
+						<th class="text-center">Stock</th>
+
+						<th class="text-center">Estado</th>
+
+						<th class="text-center">Acciones</th>
+
+					</tr>
+
+				</thead>
+
+
+				<tbody>
+
+					{% for producto in listado_productos %}
+
+						<tr>
+
+							<!-- Imagen -->
+
+							<td class="ps-3">
+
+								{% if producto.imagen %}
+
+									<img src="{{ producto.imagen.url }}"
+										 alt="{{ producto.nombre }}"
+										 class="admin-producto-imagen"
+										 width="60"
+										 height="60">
+
+								{% else %}
+
+									<div class="admin-producto-sin-imagen">
+
+										<i class="bi bi-image fs-4"></i>
+
+									</div>
+
+								{% endif %}
+
+							</td>
+
+
+							<!-- Informacion del producto -->
+
+							<td>
+
+								<div class="fw-semibold">
+
+									{{ producto.nombre }}
+
+								</div>
+
+								<small class="text-muted">
+
+									{{ producto.presentacion }}
+
+								</small>
+
+								{% if producto.destacado %}
+
+									<div>
+
+										<span class="badge bg-warning text-dark">
+
+											<i class="bi bi-star-fill"></i>
+											Destacado
+
+										</span>
+
+									</div>
+
+								{% endif %}
+
+							</td>
+
+
+							<!-- Categoria -->
+
+							<td>
+
+								{{ producto.categoria.nombre }}
+
+							</td>
+
+
+							<!-- Marca -->
+
+							<td>
+
+								{{ producto.marca.nombre }}
+
+							</td>
+
+
+							<!-- Precio unitario -->
+
+							<td class="text-nowrap fw-semibold">
+
+								${{ producto.precio_unitario|localize }}
+
+							</td>
+
+
+							<!-- Precio mayorista -->
+
+							<td class="text-nowrap text-success fw-semibold">
+
+								${{ producto.precio_mayorista|localize }}
+
+								<div>
+
+									<small class="text-muted fw-normal">
+
+										Desde {{ producto.cantidad_minima_mayorista }} un.
+
+									</small>
+
+								</div>
+
+							</td>
+
+
+							<!-- Precio por caja -->
+
+							<td class="text-nowrap">
+
+								{% if producto.precio_caja > 0 %}
+
+									<span class="fw-semibold">
+
+										${{ producto.precio_caja|localize }}
+
+									</span>
+
+									<div>
+
+										<small class="text-muted">
+
+											{{ producto.unidades_por_caja }} un.
+
+										</small>
+
+									</div>
+
+								{% else %}
+
+									<span class="text-muted">
+
+										No disponible
+
+									</span>
+
+								{% endif %}
+
+							</td>
+
+
+							<!-- Stock -->
+
+							<td class="text-center">
+
+								{% if producto.inventario %}
+
+									{% if producto.inventario.stock == 0 %}
+
+										<span class="badge bg-danger">
+
+											Sin stock
+
+										</span>
+
+									{% elif producto.inventario.stock <= 10 %}
+
+										<span class="badge bg-warning text-dark">
+
+											{{ producto.inventario.stock }} un.
+
+										</span>
+
+									{% else %}
+
+										<span class="badge bg-success">
+
+											{{ producto.inventario.stock }} un.
+
+										</span>
+
+									{% endif %}
+
+								{% else %}
+
+									<span class="badge bg-secondary">
+
+										Sin inventario
+
+									</span>
+
+								{% endif %}
+
+							</td>
+
+
+							<!-- Estado -->
+
+							<td class="text-center">
+
+								{% if producto.visible %}
+
+									<span class="badge bg-success">
+
+										<i class="bi bi-eye"></i>
+										Visible
+
+									</span>
+
+								{% else %}
+
+									<span class="badge bg-secondary">
+
+										<i class="bi bi-eye-slash"></i>
+										Oculto
+
+									</span>
+
+								{% endif %}
+
+							</td>
+
+
+							<!-- Acciones -->
+
+							<td>
+
+								<div class="d-flex justify-content-center gap-2">
+
+									<!-- Ver producto -->
+
+									{% if producto.visible %}
+
+										<a href="{% url 'producto-detail' producto.id %}"
+										   class="btn btn-sm btn-outline-primary"
+										   title="Ver en catálogo"
+										   aria-label="Ver {{ producto.nombre }}">
+
+											<i class="bi bi-eye"></i>
+
+										</a>
+
+									{% endif %}
+
+
+									<!-- Editar producto -->
+
+									{% if perms.catalogo.change_producto %}
+
+										{% if producto.inventario and perms.catalogo.change_inventario or not producto.inventario and perms.catalogo.add_inventario %}
+
+											<a href="{% url 'admin_producto_update' producto.id %}"
+											   class="btn btn-sm btn-outline-warning"
+											   title="Editar producto"
+											   aria-label="Editar {{ producto.nombre }}">
+
+												<i class="bi bi-pencil-square"></i>
+
+											</a>
+
+										{% endif %}
+
+									{% endif %}
+
+
+									<!-- Eliminar producto -->
+
+									{% if perms.catalogo.delete_producto %}
+
+										{% if not producto.inventario or perms.catalogo.delete_inventario %}
+
+											<a href="{% url 'admin_producto_delete' producto.id %}"
+											   class="btn btn-sm btn-outline-danger"
+											   title="Eliminar producto"
+											   aria-label="Eliminar {{ producto.nombre }}">
+
+												<i class="bi bi-trash"></i>
+
+											</a>
+
+										{% endif %}
+
+									{% endif %}
+
+								</div>
+
+							</td>
+
+						</tr>
+
+					{% empty %}
+
+						<tr>
+
+							<td colspan="10"
+								class="text-center py-5">
+
+								<i class="bi bi-box-seam fs-1 text-muted"></i>
+
+								<h5 class="mt-3">
+
+									No se encontraron productos
+
+								</h5>
+
+								<p class="text-muted mb-3">
+
+									No existen productos que coincidan con la búsqueda.
+
+								</p>
+
+								<a href="{% url 'admin_producto_list' %}"
+								   class="btn btn-outline-primary">
+
+									Limpiar filtros
+
+								</a>
+
+							</td>
+
+						</tr>
+
+					{% endfor %}
+
+				</tbody>
+
+			</table>
+
+		</div>
+
+	</div>
+
+
+	<!-- Paginacion -->
+
+	{% if listado_productos.has_other_pages %}
+
+		<div class="card-footer bg-white py-3">
+
+			<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+
+				<small class="text-muted">
+
+					Mostrando {{ listado_productos.start_index }}
+					a {{ listado_productos.end_index }}
+					de {{ total_productos }} productos.
+
+				</small>
+
+				<nav aria-label="Paginación de productos">
+
+					<ul class="pagination pagination-sm mb-0">
+
+						<!-- Pagina anterior -->
+
+						{% if listado_productos.has_previous %}
+
+							<li class="page-item">
+
+								<a class="page-link"
+								   href="{% querystring page=listado_productos.previous_page_number %}">
+
+									Anterior
+
+								</a>
+
+							</li>
+
+						{% else %}
+
+							<li class="page-item disabled">
+
+								<span class="page-link">
+									Anterior
+								</span>
+
+							</li>
+
+						{% endif %}
+
+
+						<!-- Pagina actual -->
+
+						<li class="page-item active">
+
+							<span class="page-link">
+
+								{{ listado_productos.number }}
+								de
+								{{ listado_productos.paginator.num_pages }}
+
+							</span>
+
+						</li>
+
+
+						<!-- Pagina siguiente -->
+
+						{% if listado_productos.has_next %}
+
+							<li class="page-item">
+
+								<a class="page-link"
+								   href="{% querystring page=listado_productos.next_page_number %}">
+
+									Siguiente
+
+								</a>
+
+							</li>
+
+						{% else %}
+
+							<li class="page-item disabled">
+
+								<span class="page-link">
+									Siguiente
+								</span>
+
+							</li>
+
+						{% endif %}
+
+					</ul>
+
+				</nav>
+
+			</div>
+
+		</div>
+
+	{% endif %}
+
+</div>
+
+{% endblock content %}

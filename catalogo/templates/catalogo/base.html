@@ -1,388 +1,418 @@
 
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+	<!-- Bootstrap -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+	<!-- Bootstrap Icons -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
-    <!-- Notyf CSS -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
+	<!-- Notyf CSS -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.css">
 
-    <!-- CSS estatico -->
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'catalogo/css/styles.css' %}">
+	<!-- CSS estatico -->
+	<link rel="stylesheet" href="{% static 'catalogo/css/styles.css' %}">
 
-    <title>{% block title %}DICOMEX{% endblock %}</title>
+	<title>{% block title %}DICOMEX{% endblock %}</title>
 
 </head>
 
 <body class="d-flex flex-column min-vh-100">
 
-    <!-- Encabezado -->
-    <header>
+	<!-- Encabezado -->
+	<header>
 
-        <nav class="navbar navbar-expand-lg navbar-dark menu-dicomex">
+		<nav class="navbar navbar-expand-lg navbar-dark menu-dicomex">
 
-            <div class="container-fluid">
+			<div class="container-fluid">
 
-                <!-- Nombre empresa -->
-                <a class="navbar-brand fw-bold" href="{% url 'home' %}">
-                    DICOMEX
-                </a>
+				<!-- Logo empresa -->
 
-                <!-- Menu responsive -->
-                <button class="navbar-toggler"
-                        type="button"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#menu"
-                        aria-controls="menu"
-                        aria-expanded="false"
-                        aria-label="Abrir menú">
+				<a class="navbar-brand" href="{% url 'home' %}">
 
-                    <span class="navbar-toggler-icon"></span>
+					<img src="{% static 'administrador/img/Logo.png' %}"
+						 alt="Logo DICOMEX"
+						 class="logo-dicomex">
 
-                </button>
+				</a>
 
-                <div class="collapse navbar-collapse" id="menu">
+				<!-- Menu responsive -->
+				<button class="navbar-toggler"
+						type="button"
+						data-bs-toggle="collapse"
+						data-bs-target="#menu"
+						aria-controls="menu"
+						aria-expanded="false"
+						aria-label="Abrir menú">
 
-                    <!-- Menu principal -->
-                    <ul class="navbar-nav mx-auto">
+					<span class="navbar-toggler-icon"></span>
 
-                        <li class="nav-item">
+				</button>
 
-                            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
-                               href="{% url 'home' %}">
+				<div class="collapse navbar-collapse" id="menu">
 
-                                <i class="bi bi-house-door"></i>
-                                Inicio
+					<!-- Menu principal -->
+					<ul class="navbar-nav mx-auto">
 
-                            </a>
+						<li class="nav-item">
 
-                        </li>
+							<a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+							   href="{% url 'home' %}">
 
-                        <li class="nav-item">
+								<i class="bi bi-house-door"></i>
+								Inicio
 
-                            <a class="nav-link {% if request.resolver_match.url_name == 'producto-list' or request.resolver_match.url_name == 'producto-detail' %}active{% endif %}"
-                               href="{% url 'producto-list' %}">
+							</a>
 
-                                <i class="bi bi-grid"></i>
-                                Catálogo
+						</li>
 
-                            </a>
+						<li class="nav-item">
 
-                        </li>
+							<a class="nav-link {% if request.resolver_match.url_name == 'producto-list' or request.resolver_match.url_name == 'producto-detail' %}active{% endif %}"
+							   href="{% url 'producto-list' %}">
 
-                        <!-- Carrito de cotizaciones -->
-                        <li class="nav-item">
+								<i class="bi bi-grid"></i>
+								Catálogo
 
-                            <a class="nav-link {% if request.resolver_match.url_name == 'ver_carrito' %}active{% endif %}"
-                               href="{% url 'ver_carrito' %}">
+							</a>
 
-                                <i class="bi bi-cart3"></i>
-                                Cotizar
+						</li>
 
-                                <span class="badge bg-warning text-dark rounded-pill">
+						<!-- Carrito de cotizaciones -->
+						<li class="nav-item">
 
-                                    {{ request.session.carrito|length }}
+							<a class="nav-link {% if request.resolver_match.url_name == 'ver_carrito' %}active{% endif %}"
+							   href="{% url 'ver_carrito' %}">
 
-                                </span>
+								<i class="bi bi-cart3"></i>
+								Cotizar
 
-                            </a>
+								<span class="badge bg-warning text-dark rounded-pill">
 
-                        </li>
+									{{ request.session.carrito|length }}
 
-                        <li class="nav-item">
+								</span>
 
-                            <a class="nav-link" href="#contacto">
+							</a>
 
-                                <i class="bi bi-envelope"></i>
-                                Contacto
+						</li>
 
-                            </a>
+						<li class="nav-item">
 
-                        </li>
+							<a class="nav-link" href="#contacto">
 
-                    </ul>
+								<i class="bi bi-envelope"></i>
+								Contacto
 
-                    <!-- Buscador general -->
-                    <form method="get"
-                          action="{% url 'producto-list' %}"
-                          class="d-flex me-lg-3 my-3 my-lg-0"
-                          role="search">
+							</a>
 
-                        <input type="search"
-                               name="q"
-                               class="form-control"
-                               placeholder="Buscar productos..."
-                               value="{{ query|default:'' }}"
-                               aria-label="Buscar productos">
+						</li>
 
-                        <button class="btn btn-warning"
-                                type="submit"
-                                aria-label="Buscar">
+					</ul>
 
-                            <i class="bi bi-search"></i>
+					<!-- Buscador general -->
+					<form method="get"
+						  action="{% url 'producto-list' %}"
+						  class="d-flex me-lg-3 my-3 my-lg-0"
+						  role="search">
 
-                        </button>
+						<input type="search"
+							   name="q"
+							   class="form-control"
+							   placeholder="Buscar productos..."
+							   value="{{ query|default:'' }}"
+							   aria-label="Buscar productos">
 
-                    </form>
+						<button class="btn btn-warning"
+								type="submit"
+								aria-label="Buscar">
 
-                    <!-- Acceso administrativo -->
-                    <a class="nav-link text-white py-2"
-                       href="{% url 'admin:index' %}">
+							<i class="bi bi-search"></i>
 
-                        <i class="bi bi-person"></i>
-                        Ingresar
+						</button>
 
-                    </a>
+					</form>
 
-                </div>
 
-            </div>
+					<!-- Acceso administrativo -->
 
-        </nav>
+					{% if request.user.is_authenticated and request.user.is_staff %}
 
-    </header>
+						<a class="nav-link text-white py-2"
+						   href="{% url 'dashboard' %}">
 
+							<i class="bi bi-speedometer2"></i>
+							Panel administrativo
 
-    <!-- Contenido principal -->
-    <main class="container py-3 flex-grow-1">
+						</a>
 
-        {% block content %}
+					{% else %}
 
-        {% endblock content %}
+						<a class="nav-link text-white py-2"
+						   href="{% url 'login' %}">
 
-    </main>
+							<i class="bi bi-person"></i>
+							Ingresar
 
+						</a>
 
-    <!-- Pie de pagina -->
-    <footer class="footer-dicomex mt-auto" id="contacto">
+					{% endif %}
 
-        <div class="container py-4">
+				</div>
 
-            <div class="row align-items-center">
+			</div>
 
-                <div class="col-md-3 mb-3 mb-md-0">
+		</nav>
 
-                    <h4 class="fw-bold">DICOMEX</h4>
+	</header>
 
-                </div>
 
-                <div class="col-md-5 mb-3 mb-md-0">
+	<!-- Contenido principal -->
+	<main class="container py-3 flex-grow-1">
 
-                    Distribuidora de confitería y snacks de Arica.
+		{% block content %}
 
-                </div>
+		{% endblock content %}
 
-                <div class="col-md-4">
+	</main>
 
-                    <i class="bi bi-geo-alt"></i>
-                    Arica, Chile.
 
-                </div>
+	<!-- Pie de pagina -->
+	<footer class="footer-dicomex mt-auto" id="contacto">
 
-            </div>
+		<div class="container py-4">
 
-            <hr>
+			<div class="row align-items-center">
 
-            <div class="text-center">
+				<!-- Logo empresa -->
 
-                <small>
-                    &copy; {% now "Y" %} DICOMEX.
-                    Todos los derechos reservados.
-                </small>
+				<div class="col-md-3 mb-3 mb-md-0">
 
-            </div>
+					<a href="{% url 'home' %}">
 
-        </div>
+						<img src="{% static 'administrador/img/Logo.png' %}"
+							 alt="Logo DICOMEX"
+							 class="logo-footer">
 
-    </footer>
+					</a>
 
+				</div>
 
-    <!-- Bootstrap -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+				<div class="col-md-5 mb-3 mb-md-0">
 
-    <!-- Notyf JavaScript -->
-    <script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
+					Distribuidora de confitería y snacks de Arica.
 
+				</div>
 
-    <!-- Mensajes de Django -->
-    <div id="mensajes-django" hidden>
+				<div class="col-md-4">
 
-        {% if messages %}
+					<i class="bi bi-geo-alt"></i>
+					Arica, Chile.
 
-            {% for message in messages %}
+				</div>
 
-                <span data-nivel="{{ message.level_tag }}">
-                    {{ message }}
-                </span>
+			</div>
 
-            {% endfor %}
+			<hr>
 
-        {% endif %}
+			<div class="text-center">
 
-    </div>
+				<small>
+					&copy; {% now "Y" %} DICOMEX.
+					Todos los derechos reservados.
+				</small>
 
+			</div>
 
-    <!-- Configuracion de Notyf -->
-    <script>
+		</div>
 
-        const notyf = typeof Notyf !== 'undefined'
-            ? new Notyf({
+	</footer>
 
-                duration: 3000,
 
-                dismissible: true,
+	<!-- Bootstrap -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
 
-                ripple: true,
+	<!-- Notyf JavaScript -->
+	<script src="https://cdn.jsdelivr.net/npm/notyf@3/notyf.min.js"></script>
 
-                position: {
-                    x: 'right',
-                    y: 'top'
-                },
 
-                types: [
+	<!-- Mensajes de Django -->
+	<div id="mensajes-django" hidden>
 
-                    {
-                        type: 'success',
-                        background: '#198754'
-                    },
+		{% if messages %}
 
-                    {
-                        type: 'error',
-                        background: '#DC3545'
-                    },
+			{% for message in messages %}
 
-                    {
-                        type: 'warning',
-                        background: '#D97706',
-                        icon: {
-                            className: 'bi bi-exclamation-triangle-fill',
-                            tagName: 'i',
-                            color: '#FFFFFF'
-                        }
-                    },
+				<span data-nivel="{{ message.level_tag }}">
+					{{ message }}
+				</span>
 
-                    {
-                        type: 'info',
-                        background: '#0D6EFD',
-                        icon: {
-                            className: 'bi bi-info-circle-fill',
-                            tagName: 'i',
-                            color: '#FFFFFF'
-                        }
-                    }
+			{% endfor %}
 
-                ]
+		{% endif %}
 
-            })
-            : null;
+	</div>
 
 
-        // Obtener mensajes enviados desde Django
+	<!-- Configuracion de Notyf -->
+	<script>
 
-        const mensajes = document.querySelectorAll(
-            '#mensajes-django span'
-        );
+		const notyf = typeof Notyf !== 'undefined'
+			? new Notyf({
 
+				duration: 3000,
 
-        // Mostrar notificaciones
+				dismissible: true,
 
-        mensajes.forEach(function(mensaje) {
+				ripple: true,
 
-            const nivel = mensaje.dataset.nivel;
+				position: {
+					x: 'right',
+					y: 'top'
+				},
 
-            const texto = mensaje.textContent.trim();
+				types: [
 
-            // Escapar contenido antes de enviarlo a Notyf
+					{
+						type: 'success',
+						background: '#198754'
+					},
 
-            const contenido = document.createElement('span');
+					{
+						type: 'error',
+						background: '#DC3545'
+					},
 
-            contenido.textContent = texto;
+					{
+						type: 'warning',
+						background: '#D97706',
+						icon: {
+							className: 'bi bi-exclamation-triangle-fill',
+							tagName: 'i',
+							color: '#FFFFFF'
+						}
+					},
 
+					{
+						type: 'info',
+						background: '#0D6EFD',
+						icon: {
+							className: 'bi bi-info-circle-fill',
+							tagName: 'i',
+							color: '#FFFFFF'
+						}
+					}
 
-            // Mostrar alerta alternativa si Notyf no carga
+				]
 
-            if (!notyf) {
+			})
+			: null;
 
-                const alerta = document.createElement('div');
 
-                const tipo = nivel === 'error' ? 'danger' :
-                    ['success', 'warning', 'info'].includes(nivel)
-                    ? nivel : 'info';
+		// Obtener mensajes enviados desde Django
 
-                alerta.className = 'alert alert-' + tipo;
+		const mensajes = document.querySelectorAll(
+			'#mensajes-django span'
+		);
 
-                alerta.textContent = texto;
 
-                document.querySelector('main').prepend(alerta);
+		// Mostrar notificaciones
 
-                setTimeout(function() {
-                    alerta.remove();
-                }, 3000);
+		mensajes.forEach(function(mensaje) {
 
-                return;
+			const nivel = mensaje.dataset.nivel;
 
-            }
+			const texto = mensaje.textContent.trim();
 
+			// Escapar contenido antes de enviarlo a Notyf
 
-            // Notificacion de exito
+			const contenido = document.createElement('span');
 
-            if (nivel === 'success') {
+			contenido.textContent = texto;
 
-                notyf.success(contenido.innerHTML);
 
-            }
+			// Mostrar alerta alternativa si Notyf no carga
 
+			if (!notyf) {
 
-            // Notificacion de error
+				const alerta = document.createElement('div');
 
-            else if (nivel === 'error') {
+				const tipo = nivel === 'error' ? 'danger' :
+					['success', 'warning', 'info'].includes(nivel)
+					? nivel : 'info';
 
-                notyf.error(contenido.innerHTML);
+				alerta.className = 'alert alert-' + tipo;
 
-            }
+				alerta.textContent = texto;
 
+				document.querySelector('main').prepend(alerta);
 
-            // Notificacion de advertencia
+				setTimeout(function() {
+					alerta.remove();
+				}, 3000);
 
-            else if (nivel === 'warning') {
+				return;
 
-                notyf.open({
-                    type: 'warning',
-                    message: contenido.innerHTML
-                });
+			}
 
-            }
 
+			// Notificacion de exito
 
-            // Notificacion informativa
+			if (nivel === 'success') {
 
-            else {
+				notyf.success(contenido.innerHTML);
 
-                notyf.open({
-                    type: 'info',
-                    message: contenido.innerHTML
-                });
+			}
 
-            }
 
-        });
+			// Notificacion de error
 
-    </script>
+			else if (nivel === 'error') {
 
+				notyf.error(contenido.innerHTML);
 
-    {% block scripts %}
+			}
 
-    {% endblock scripts %}
+
+			// Notificacion de advertencia
+
+			else if (nivel === 'warning') {
+
+				notyf.open({
+					type: 'warning',
+					message: contenido.innerHTML
+				});
+
+			}
+
+
+			// Notificacion informativa
+
+			else {
+
+				notyf.open({
+					type: 'info',
+					message: contenido.innerHTML
+				});
+
+			}
+
+		});
+
+	</script>
+
+
+	{% block scripts %}
+
+	{% endblock scripts %}
 
 </body>
 

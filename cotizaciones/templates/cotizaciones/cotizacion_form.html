@@ -1,0 +1,257 @@
+
+{% extends 'catalogo/base.html' %}
+
+{% load static %}
+{% load l10n %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+
+<div class="container py-5">
+
+	<!-- Encabezado -->
+
+	<div class="mb-4">
+
+		<h2 class="fw-bold" style="color: #1600e8;">
+			<i class="bi bi-file-earmark-text me-2"></i>
+			Generar cotización
+		</h2>
+
+		<p class="text-muted">
+			Complete sus datos para generar una cotización
+			de los productos seleccionados.
+		</p>
+
+	</div>
+
+	<form method="POST" action="{% url 'generar_cotizacion' %}">
+
+		{% csrf_token %}
+
+		<div class="row g-4">
+
+			<!-- Datos del cliente -->
+
+			<div class="col-lg-7">
+
+				<div class="card border-0 shadow-sm mb-4">
+
+					<div class="card-header bg-white py-3">
+
+						<h5 class="fw-bold mb-0">
+							<i class="bi bi-person me-2"></i>
+							Datos del cliente
+						</h5>
+
+					</div>
+
+					<div class="card-body p-4">
+
+						{{ formulario_cliente|crispy }}
+
+					</div>
+
+				</div>
+
+				<!-- Observaciones -->
+
+				<div class="card border-0 shadow-sm mb-4">
+
+					<div class="card-header bg-white py-3">
+
+						<h5 class="fw-bold mb-0">
+							<i class="bi bi-chat-left-text me-2"></i>
+							Observaciones
+						</h5>
+
+					</div>
+
+					<div class="card-body p-4">
+
+						{{ formulario_cotizacion|crispy }}
+
+					</div>
+
+				</div>
+
+				<!-- Informacion -->
+
+				<div class="alert alert-info">
+
+					<h6 class="fw-bold">
+						<i class="bi bi-info-circle me-2"></i>
+						Información importante
+					</h6>
+
+					<p class="mb-0 small">
+						La cotización es de carácter informativo
+						y está sujeta a la disponibilidad de los
+						productos y a los precios vigentes.
+						No constituye una compra ni una reserva
+						de inventario.
+					</p>
+
+				</div>
+
+				<a href="{% url 'ver_carrito' %}"
+					class="btn btn-outline-secondary">
+
+					<i class="bi bi-arrow-left me-2"></i>
+					Volver al carrito
+
+				</a>
+
+			</div>
+
+			<!-- Resumen de cotizacion -->
+
+			<div class="col-lg-5">
+
+				<div class="card border-0 shadow-sm">
+
+					<div class="card-header text-white py-3"
+						style="background-color: #1600e8;">
+
+						<h5 class="fw-bold mb-0">
+							<i class="bi bi-cart-check me-2"></i>
+							Resumen de cotización
+						</h5>
+
+					</div>
+
+					<div class="card-body p-4">
+
+						{% for item in items %}
+
+							<div class="border-bottom pb-3 mb-3">
+
+								<h6 class="fw-bold mb-2">
+
+									{{ item.producto.nombre }}
+
+								</h6>
+
+								<div class="d-flex justify-content-between small">
+
+									<span class="text-muted">
+										Presentación
+									</span>
+
+									<span>
+
+										{% if item.tipo_presentacion == 'CAJA' %}
+
+											Caja
+											({{ item.unidades_por_presentacion }} un.)
+
+										{% else %}
+
+											Unidad
+
+										{% endif %}
+
+									</span>
+
+								</div>
+
+								<div class="d-flex justify-content-between small">
+
+									<span class="text-muted">
+										Cantidad
+									</span>
+
+									<span>
+										{{ item.cantidad }}
+									</span>
+
+								</div>
+
+								<div class="d-flex justify-content-between small">
+
+									<span class="text-muted">
+										Precio por presentación
+									</span>
+
+									<span>
+										${{ item.precio|localize }}
+									</span>
+
+								</div>
+
+							</div>
+
+						{% empty %}
+
+							<p class="text-muted text-center">
+								No hay productos para cotizar.
+							</p>
+
+						{% endfor %}
+
+						<!-- Total -->
+
+						<div class="d-flex justify-content-between mb-3">
+
+							<span class="text-muted">
+								Total productos
+							</span>
+
+							<span class="fw-bold">
+								{{ total_productos }}
+							</span>
+
+						</div>
+
+						<div class="rounded p-3 mb-4"
+							style="background-color: #f3f4f6;">
+
+							<div class="d-flex justify-content-between align-items-center">
+
+								<span class="fw-bold">
+									Total estimado
+								</span>
+
+								<span class="fs-4 fw-bold"
+									style="color: #1600e8;">
+
+									${{ total|localize }}
+
+								</span>
+
+							</div>
+
+						</div>
+
+						<!-- Generar cotizacion -->
+
+						<button type="submit"
+							class="btn w-100 fw-bold py-3"
+							style="background-color: #ffd600; color: #1600e8;"
+							{% if not carrito_valido %}disabled{% endif %}>
+
+							<i class="bi bi-file-earmark-check me-2"></i>
+							Generar cotización
+
+						</button>
+
+						<p class="text-muted text-center small mt-3 mb-0">
+
+							<i class="bi bi-file-earmark-pdf me-1"></i>
+							Podrá descargar su cotización en PDF.
+
+						</p>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</form>
+
+</div>
+
+{% endblock %}

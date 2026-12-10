@@ -1,0 +1,162 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+
+{% block title %}Iniciar sesión | DICOMEX{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+	<div class="row justify-content-center">
+
+		<div class="col-12 col-md-7 col-lg-5">
+
+			<div class="card border-0 shadow rounded-4 overflow-hidden">
+
+				<!-- Encabezado -->
+
+				<div class="text-center text-white p-4"
+					 style="background-color: #1600e8;">
+
+					<i class="bi bi-person-circle display-4"></i>
+
+					<h2 class="fw-bold mt-3 mb-2">
+						Iniciar sesión
+					</h2>
+
+					<p class="mb-0">
+						Panel de administración DICOMEX
+					</p>
+
+				</div>
+
+
+				<!-- Formulario de acceso -->
+
+				<div class="card-body p-4">
+
+					<p class="text-secondary text-center mb-4">
+						Ingresa tus credenciales para acceder al sistema.
+					</p>
+
+					<form method="POST">
+
+						{% csrf_token %}
+
+
+						<!-- Usuario -->
+
+						<div class="mb-3">
+
+							<label for="username" class="form-label fw-bold">
+								Usuario
+							</label>
+
+							<div class="input-group">
+
+								<span class="input-group-text">
+
+									<i class="bi bi-person"></i>
+
+								</span>
+
+								<input type="text"
+									   name="username"
+									   id="username"
+									   class="form-control"
+									   placeholder="Ingrese su usuario"
+									   autocomplete="username"
+									   required
+									   autofocus>
+
+							</div>
+
+						</div>
+
+
+						<!-- Contrasena -->
+
+						<div class="mb-4">
+
+							<label for="password" class="form-label fw-bold">
+								Contraseña
+							</label>
+
+							<div class="input-group">
+
+								<span class="input-group-text">
+
+									<i class="bi bi-lock"></i>
+
+								</span>
+
+								<input type="password"
+									   name="password"
+									   id="password"
+									   class="form-control"
+									   placeholder="Ingrese su contraseña"
+									   autocomplete="current-password"
+									   required>
+
+							</div>
+
+						</div>
+
+
+						<!-- Boton ingresar -->
+
+						<button type="submit"
+								class="btn btn-warning w-100 py-2 fw-bold">
+
+							<i class="bi bi-box-arrow-in-right"></i>
+
+							Ingresar
+
+						</button>
+
+					</form>
+
+
+					<hr class="my-4">
+
+
+					<!-- Volver al inicio -->
+
+					<div class="text-center">
+
+						<a href="{% url 'home' %}"
+						   class="text-decoration-none">
+
+							<i class="bi bi-arrow-left"></i>
+
+							Volver al inicio
+
+						</a>
+
+					</div>
+
+				</div>
+
+				<!-- Informacion de acceso -->
+
+				<div class="card-footer bg-light text-center py-3">
+
+					<small class="text-secondary">
+
+						<i class="bi bi-shield-lock"></i>
+
+						Acceso exclusivo para personal autorizado.
+
+					</small>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</section>
+
+{% endblock content %}

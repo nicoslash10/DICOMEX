@@ -9,264 +9,274 @@ from django.core.validators import MinValueValidator
 
 class Categoria(models.Model):
 
-    nombre = models.CharField(max_length=100, unique=True)
-    descripcion = models.TextField(blank=True)
-    imagen = models.ImageField(upload_to='categorias/', blank=True)
+	nombre = models.CharField(max_length=100, unique=True)
+	descripcion = models.TextField(blank=True)
+	imagen = models.ImageField(upload_to='categorias/', blank=True)
 
-    def __str__(self):
-        return self.nombre
+	def __str__(self):
+		return self.nombre
 
 
 # ---------------- Marca ----------------
 
 class Marca(models.Model):
 
-    nombre = models.CharField(max_length=100, unique=True)
+	nombre = models.CharField(max_length=100, unique=True)
 
-    def __str__(self):
-        return self.nombre
+	imagen = models.ImageField(
+		upload_to='marcas/',
+		blank=True
+	)
+
+	def __str__(self):
+		return self.nombre
 
 
 # ---------------- Fabricante ----------------
 
 class Fabricante(models.Model):
 
-    nombre = models.CharField(max_length=100, unique=True)
+	nombre = models.CharField(max_length=100, unique=True)
 
-    def __str__(self):
-        return self.nombre
+	imagen = models.ImageField(
+		upload_to='fabricantes/',
+		blank=True
+	)
+
+	def __str__(self):
+		return self.nombre
 
 
 # ---------------- Producto ----------------
 
 class Producto(models.Model):
 
-    nombre = models.CharField(max_length=150)
-    descripcion = models.TextField()
-    presentacion = models.CharField(max_length=100)
+	nombre = models.CharField(max_length=150)
+	descripcion = models.TextField()
+	presentacion = models.CharField(max_length=100)
 
-    precio_unitario = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)]
-    )
+	precio_unitario = models.PositiveIntegerField(
+		validators=[MinValueValidator(1)]
+	)
 
-    precio_mayorista = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)]
-    )
+	precio_mayorista = models.PositiveIntegerField(
+		validators=[MinValueValidator(1)]
+	)
 
-    cantidad_minima_mayorista = models.PositiveIntegerField(
-        default=6,
-        validators=[MinValueValidator(2)]
-    )
+	cantidad_minima_mayorista = models.PositiveIntegerField(
+		default=6,
+		validators=[MinValueValidator(2)]
+	)
 
-    unidades_por_caja = models.PositiveIntegerField(
-        default=1,
-        validators=[MinValueValidator(1)]
-    )
+	unidades_por_caja = models.PositiveIntegerField(
+		default=1,
+		validators=[MinValueValidator(1)]
+	)
 
-    precio_caja = models.PositiveIntegerField(default=0)
+	precio_caja = models.PositiveIntegerField(default=0)
 
-    imagen = models.ImageField(
-        upload_to='productos/',
-        blank=True
-    )
+	imagen = models.ImageField(
+		upload_to='productos/',
+		blank=True
+	)
 
-    destacado = models.BooleanField(default=False)
-    visible = models.BooleanField(default=True)
+	destacado = models.BooleanField(default=False)
+	visible = models.BooleanField(default=True)
 
-    creado = models.DateTimeField(auto_now_add=True)
-    actualizado = models.DateTimeField(auto_now=True)
+	creado = models.DateTimeField(auto_now_add=True)
+	actualizado = models.DateTimeField(auto_now=True)
 
-    # Relaciones
+	# Relaciones
 
-    categoria = models.ForeignKey(
-        Categoria,
-        on_delete=models.PROTECT
-    )
+	categoria = models.ForeignKey(
+		Categoria,
+		on_delete=models.PROTECT
+	)
 
-    marca = models.ForeignKey(
-        Marca,
-        on_delete=models.PROTECT
-    )
+	marca = models.ForeignKey(
+		Marca,
+		on_delete=models.PROTECT
+	)
 
-    fabricante = models.ForeignKey(
-        Fabricante,
-        on_delete=models.PROTECT
-    )
+	fabricante = models.ForeignKey(
+		Fabricante,
+		on_delete=models.PROTECT
+	)
 
-    # Validaciones
+	# Validaciones
 
-    def clean(self):
+	def clean(self):
 
-        super().clean()
+		super().clean()
 
-        if self.precio_mayorista is not None and self.precio_unitario is not None:
+		if self.precio_mayorista is not None and self.precio_unitario is not None:
 
-            if self.precio_mayorista > self.precio_unitario:
+			if self.precio_mayorista > self.precio_unitario:
 
-                raise ValidationError({
-                    'precio_mayorista':
-                    'El precio mayorista no puede superar al precio unitario.'
-                })
+				raise ValidationError({
+					'precio_mayorista':
+					'El precio mayorista no puede superar al precio unitario.'
+				})
 
-    # Obtener precio segun cantidad y presentacion
+	# Obtener precio segun cantidad y presentacion
 
-    def obtener_precio(self, cantidad, tipo='UNIDAD'):
+	def obtener_precio(self, cantidad, tipo='UNIDAD'):
 
-        if cantidad < 1:
+		if cantidad < 1:
 
-            raise ValidationError(
-                'La cantidad debe ser mayor que cero.'
-            )
+			raise ValidationError(
+				'La cantidad debe ser mayor que cero.'
+			)
 
-        if tipo == 'CAJA':
+		if tipo == 'CAJA':
 
-            if self.precio_caja <= 0:
+			if self.precio_caja <= 0:
 
-                raise ValidationError(
-                    'Este producto no tiene precio por caja.'
-                )
+				raise ValidationError(
+					'Este producto no tiene precio por caja.'
+				)
 
-            return self.precio_caja
+			return self.precio_caja
 
-        if tipo != 'UNIDAD':
+		if tipo != 'UNIDAD':
 
-            raise ValidationError(
-                'Tipo de presentacion no valido.'
-            )
+			raise ValidationError(
+				'Tipo de presentacion no valido.'
+			)
 
-        if cantidad >= self.cantidad_minima_mayorista:
+		if cantidad >= self.cantidad_minima_mayorista:
 
-            return self.precio_mayorista
+			return self.precio_mayorista
 
-        return self.precio_unitario
+		return self.precio_unitario
 
-    def __str__(self):
-        return self.nombre
+	def __str__(self):
+		return self.nombre
 
 
 # ---------------- Inventario ----------------
 
 class Inventario(models.Model):
 
-    producto = models.OneToOneField(
-        Producto,
-        on_delete=models.CASCADE
-    )
+	producto = models.OneToOneField(
+		Producto,
+		on_delete=models.CASCADE
+	)
 
-    stock = models.PositiveIntegerField(default=0)
+	stock = models.PositiveIntegerField(default=0)
 
-    actualizado = models.DateTimeField(auto_now=True)
+	actualizado = models.DateTimeField(auto_now=True)
 
-    def __str__(self):
-        return f'{self.producto.nombre} - {self.stock}'
+	def __str__(self):
+		return f'{self.producto.nombre} - {self.stock}'
 
 
 # ---------------- Cliente ----------------
 
 class Cliente(models.Model):
 
-    nombre = models.CharField(max_length=150)
+	nombre = models.CharField(max_length=150)
 
-    correo = models.EmailField()
+	correo = models.EmailField()
 
-    telefono = models.CharField(
-        max_length=20,
-        blank=True
-    )
+	telefono = models.CharField(
+		max_length=20,
+		blank=True
+	)
 
-    creado = models.DateTimeField(auto_now_add=True)
+	creado = models.DateTimeField(auto_now_add=True)
 
-    def __str__(self):
-        return self.nombre
+	def __str__(self):
+		return self.nombre
 
 
 # ---------------- Cotizacion ----------------
 
 class Cotizacion(models.Model):
 
-    codigo = models.UUIDField(
-        default=uuid.uuid4,
-        unique=True,
-        editable=False
-    )
+	codigo = models.UUIDField(
+		default=uuid.uuid4,
+		unique=True,
+		editable=False
+	)
 
-    cliente = models.ForeignKey(
-        Cliente,
-        on_delete=models.PROTECT,
-        related_name='cotizaciones'
-    )
+	cliente = models.ForeignKey(
+		Cliente,
+		on_delete=models.PROTECT,
+		related_name='cotizaciones'
+	)
 
-    fecha = models.DateTimeField(auto_now_add=True)
+	fecha = models.DateTimeField(auto_now_add=True)
 
-    observacion = models.TextField(blank=True)
+	observacion = models.TextField(blank=True)
 
-    # Calcular total de la cotizacion
+	# Calcular total de la cotizacion
 
-    @property
-    def total(self):
+	@property
+	def total(self):
 
-        return sum(
-            detalle.subtotal
-            for detalle in self.detalles.all()
-        )
+		return sum(
+			detalle.subtotal
+			for detalle in self.detalles.all()
+		)
 
-    def __str__(self):
-        return f'Cotizacion {self.codigo}'
+	def __str__(self):
+		return f'Cotizacion {self.codigo}'
 
 
 # ---------------- Detalle Cotizacion ----------------
 
 class DetalleCotizacion(models.Model):
 
-    TIPOS_PRESENTACION = [
-        ('UNIDAD', 'Unidad'),
-        ('CAJA', 'Caja'),
-    ]
+	TIPOS_PRESENTACION = [
+		('UNIDAD', 'Unidad'),
+		('CAJA', 'Caja'),
+	]
 
-    cotizacion = models.ForeignKey(
-        Cotizacion,
-        on_delete=models.CASCADE,
-        related_name='detalles'
-    )
+	cotizacion = models.ForeignKey(
+		Cotizacion,
+		on_delete=models.CASCADE,
+		related_name='detalles'
+	)
 
-    producto = models.ForeignKey(
-        Producto,
-        on_delete=models.PROTECT
-    )
+	producto = models.ForeignKey(
+		Producto,
+		on_delete=models.PROTECT
+	)
 
-    tipo_presentacion = models.CharField(
-        max_length=10,
-        choices=TIPOS_PRESENTACION,
-        default='UNIDAD'
-    )
+	tipo_presentacion = models.CharField(
+		max_length=10,
+		choices=TIPOS_PRESENTACION,
+		default='UNIDAD'
+	)
 
-    cantidad = models.PositiveIntegerField(
-        default=1,
-        validators=[MinValueValidator(1)]
-    )
+	cantidad = models.PositiveIntegerField(
+		default=1,
+		validators=[MinValueValidator(1)]
+	)
 
-    precio_aplicado = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)]
-    )
+	precio_aplicado = models.PositiveIntegerField(
+		validators=[MinValueValidator(1)]
+	)
 
-    unidades_por_presentacion = models.PositiveIntegerField(
-        default=1,
-        validators=[MinValueValidator(1)]
-    )
+	unidades_por_presentacion = models.PositiveIntegerField(
+		default=1,
+		validators=[MinValueValidator(1)]
+	)
 
-    # Calcular cantidad total de unidades
+	# Calcular cantidad total de unidades
 
-    @property
-    def unidades_totales(self):
+	@property
+	def unidades_totales(self):
 
-        return self.cantidad * self.unidades_por_presentacion
+		return self.cantidad * self.unidades_por_presentacion
 
-    # Calcular subtotal del producto
+	# Calcular subtotal del producto
 
-    @property
-    def subtotal(self):
+	@property
+	def subtotal(self):
 
-        return self.cantidad * self.precio_aplicado
+		return self.cantidad * self.precio_aplicado
 
-    def __str__(self):
-        return f'{self.producto.nombre} x {self.cantidad}'
+	def __str__(self):
+		return f'{self.producto.nombre} x {self.cantidad}'

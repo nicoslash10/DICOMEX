@@ -1,0 +1,553 @@
+{% extends 'administrador/base_admin.html' %}
+
+{% block title %}Detalle de usuario | Administración DICOMEX{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+	<!-- Encabezado -->
+
+	<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+		<div>
+
+			<h2 class="fw-bold mb-1">
+
+				<i class="bi bi-person-vcard-fill me-2"></i>
+
+				Detalle de usuario
+
+			</h2>
+
+			<p class="text-muted mb-0">
+
+				Consulta la información y los permisos de la cuenta.
+
+			</p>
+
+		</div>
+
+		<a href="{% url 'admin_usuario_list' %}"
+			class="btn btn-outline-secondary">
+
+			<i class="bi bi-arrow-left me-2"></i>
+
+			Volver a usuarios
+
+		</a>
+
+	</div>
+
+
+	<!-- Informacion del usuario -->
+
+	<div class="card border-0 shadow-sm mb-4">
+
+		<div class="card-body p-4">
+
+			<div class="row g-4 align-items-center">
+
+				<div class="col-12 col-md-3 text-center">
+
+					<i class="bi bi-person-circle display-1 text-primary"></i>
+
+					<h4 class="fw-bold mt-3 mb-2">
+
+						{{ usuario.username }}
+
+					</h4>
+
+					{% if usuario.is_active %}
+
+						<span class="badge bg-success">
+
+							Cuenta activa
+
+						</span>
+
+					{% else %}
+
+						<span class="badge bg-danger">
+
+							Cuenta inactiva
+
+						</span>
+
+					{% endif %}
+
+				</div>
+
+
+				<div class="col-12 col-md-9">
+
+					<h5 class="fw-bold border-bottom pb-3 mb-3">
+
+						Información de la cuenta
+
+					</h5>
+
+					<div class="row g-3">
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Nombre de usuario
+
+							</label>
+
+							<p class="fw-semibold mb-0">
+
+								{{ usuario.username }}
+
+							</p>
+
+						</div>
+
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Correo electrónico
+
+							</label>
+
+							<p class="fw-semibold mb-0 text-break">
+
+								{{ usuario.email|default:"Sin correo registrado" }}
+
+							</p>
+
+						</div>
+
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Tipo de cuenta
+
+							</label>
+
+							<div class="mt-1">
+
+								{% if usuario.is_superuser %}
+
+									<span class="badge bg-dark">
+
+										<i class="bi bi-shield-lock-fill me-1"></i>
+
+										Superusuario
+
+									</span>
+
+								{% else %}
+
+									<span class="badge bg-primary">
+
+										{{ tipo_cuenta }}
+
+									</span>
+
+								{% endif %}
+
+							</div>
+
+						</div>
+
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Acceso administrativo
+
+							</label>
+
+							<div class="mt-1">
+
+								{% if usuario.is_staff %}
+
+									<span class="badge bg-success">
+
+										Habilitado
+
+									</span>
+
+								{% else %}
+
+									<span class="badge bg-secondary">
+
+										No habilitado
+
+									</span>
+
+								{% endif %}
+
+							</div>
+
+						</div>
+
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Fecha de registro
+
+							</label>
+
+							<p class="fw-semibold mb-0">
+
+								{{ usuario.date_joined|date:"d/m/Y H:i" }}
+
+							</p>
+
+						</div>
+
+
+						<div class="col-12 col-md-6">
+
+							<label class="text-muted small">
+
+								Último inicio de sesión
+
+							</label>
+
+							<p class="fw-semibold mb-0">
+
+								{% if usuario.last_login %}
+
+									{{ usuario.last_login|date:"d/m/Y H:i" }}
+
+								{% else %}
+
+									Sin registro de acceso
+
+								{% endif %}
+
+							</p>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<!-- Acciones -->
+
+		<div class="card-footer bg-white p-3">
+
+			{% if usuario.is_superuser or usuario.id == request.user.id %}
+
+				<div class="alert alert-light border mb-0">
+
+					<i class="bi bi-lock-fill me-2"></i>
+
+					Esta cuenta está protegida y no puede ser modificada
+					desde este módulo.
+
+				</div>
+
+			{% else %}
+
+				<div class="d-flex flex-wrap justify-content-end gap-2">
+
+					<a href="{% url 'admin_usuario_update' usuario.id %}"
+						class="btn btn-warning fw-semibold">
+
+						<i class="bi bi-pencil-square me-2"></i>
+
+						Editar usuario
+
+					</a>
+
+
+					<a href="{% url 'admin_usuario_password' usuario.id %}"
+						class="btn btn-outline-primary">
+
+						<i class="bi bi-key-fill me-2"></i>
+
+						Cambiar contraseña
+
+					</a>
+
+
+					{% if usuario.is_active %}
+
+						<a href="{% url 'admin_usuario_estado' usuario.id %}"
+							class="btn btn-outline-danger">
+
+							<i class="bi bi-person-x-fill me-2"></i>
+
+							Desactivar usuario
+
+						</a>
+
+					{% else %}
+
+						<a href="{% url 'admin_usuario_estado' usuario.id %}"
+							class="btn btn-outline-success">
+
+							<i class="bi bi-person-check-fill me-2"></i>
+
+							Activar usuario
+
+						</a>
+
+					{% endif %}
+
+				</div>
+
+			{% endif %}
+
+		</div>
+
+	</div>
+
+
+	<!-- Resumen de permisos -->
+
+	<div class="row g-3 mb-4">
+
+		<div class="col-12 col-md-4">
+
+			<div class="card border-0 shadow-sm h-100">
+
+				<div class="card-body d-flex align-items-center gap-3">
+
+					<i class="bi bi-people-fill fs-1 text-primary"></i>
+
+					<div>
+
+						<p class="text-muted mb-1">
+
+							Grupos asignados
+
+						</p>
+
+						<h3 class="fw-bold mb-0">
+
+							{{ grupos.count }}
+
+						</h3>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<div class="col-12 col-md-4">
+
+			<div class="card border-0 shadow-sm h-100">
+
+				<div class="card-body d-flex align-items-center gap-3">
+
+					<i class="bi bi-shield-check fs-1 text-success"></i>
+
+					<div>
+
+						<p class="text-muted mb-1">
+
+							Permisos efectivos
+
+						</p>
+
+						<h3 class="fw-bold mb-0">
+
+							{{ total_permisos }}
+
+						</h3>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+
+		<div class="col-12 col-md-4">
+
+			<div class="card border-0 shadow-sm h-100">
+
+				<div class="card-body d-flex align-items-center gap-3">
+
+					<i class="bi bi-person-lock fs-1 text-warning"></i>
+
+					<div>
+
+						<p class="text-muted mb-1">
+
+							Permisos individuales
+
+						</p>
+
+						<h3 class="fw-bold mb-0">
+
+							{{ permisos_directos.count }}
+
+						</h3>
+
+					</div>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<!-- Grupos asignados -->
+
+	<div class="card border-0 shadow-sm mb-4">
+
+		<div class="card-header bg-white p-3">
+
+			<h5 class="fw-bold mb-0">
+
+				<i class="bi bi-people-fill me-2"></i>
+
+				Grupos asignados
+
+			</h5>
+
+		</div>
+
+		<div class="card-body">
+
+			{% for grupo in grupos %}
+
+				<span class="badge bg-primary p-2 me-2 mb-2">
+
+					{{ grupo.name }}
+
+				</span>
+
+			{% empty %}
+
+				<p class="text-muted mb-0">
+
+					El usuario no tiene grupos asignados.
+
+				</p>
+
+			{% endfor %}
+
+
+			{% if usuario.is_superuser %}
+
+				<div class="alert alert-light border mt-3 mb-0">
+
+					<i class="bi bi-info-circle-fill me-2"></i>
+
+					Los superusuarios activos tienen acceso a todos los
+					permisos del sistema sin necesidad de pertenecer a un grupo.
+
+				</div>
+
+			{% endif %}
+
+		</div>
+
+	</div>
+
+
+	<!-- Permisos del usuario -->
+
+	<div class="card border-0 shadow-sm">
+
+		<div class="card-header bg-white p-3">
+
+			<div class="d-flex justify-content-between align-items-center gap-2">
+
+				<h5 class="fw-bold mb-0">
+
+					<i class="bi bi-shield-check me-2"></i>
+
+					Permisos del usuario
+
+				</h5>
+
+				<span class="badge bg-primary rounded-pill">
+
+					{{ total_permisos }} permisos
+
+				</span>
+
+			</div>
+
+		</div>
+
+		<div class="card-body">
+
+			{% if permisos %}
+
+				<p class="text-muted small">
+
+					Permisos efectivos obtenidos mediante los grupos
+					y las asignaciones individuales de Django.
+
+				</p>
+
+				<div class="row g-2">
+
+					{% for permiso in permisos %}
+
+						<div class="col-12 col-md-6 col-xl-4">
+
+							<div class="border rounded p-2 h-100">
+
+								<i class="bi bi-check-circle-fill text-success me-2"></i>
+
+								<span class="small text-break">
+
+									{{ permiso }}
+
+								</span>
+
+							</div>
+
+						</div>
+
+					{% endfor %}
+
+				</div>
+
+			{% else %}
+
+				<div class="text-center py-4">
+
+					<i class="bi bi-shield-exclamation fs-1 text-muted"></i>
+
+					<p class="text-muted mt-2 mb-0">
+
+						El usuario no tiene permisos efectivos disponibles.
+
+					</p>
+
+				</div>
+
+			{% endif %}
+
+		</div>
+
+	</div>
+
+</div>
+
+{% endblock %}

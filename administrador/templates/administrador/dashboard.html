@@ -1,0 +1,307 @@
+{% extends 'administrador/base_admin.html' %}
+
+{% block title %}Panel administrativo | DICOMEX{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado del dashboard -->
+
+<div class="mb-4">
+
+	<h2 class="fw-bold">
+		Panel administrativo
+	</h2>
+
+	<p class="text-secondary mb-0">
+		Bienvenido, {{ request.user.first_name|default:request.user.username }}.
+		Aquí puedes revisar el estado general de DICOMEX.
+	</p>
+
+</div>
+
+<!-- Tarjetas de resumen -->
+
+<div class="row g-3 mb-4">
+
+	<!-- Total productos -->
+
+	<div class="col-12 col-sm-6 col-xl-3">
+		<div class="dashboard-card">
+
+			<div class="dashboard-icon icon-productos">
+				<i class="bi bi-box-seam"></i>
+			</div>
+
+			<div>
+				<p class="dashboard-label">Total productos</p>
+				<h3 class="dashboard-number">
+					{{ total_productos }}
+				</h3>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Total categorias -->
+
+	<div class="col-12 col-sm-6 col-xl-3">
+		<div class="dashboard-card">
+
+			<div class="dashboard-icon icon-categorias">
+				<i class="bi bi-grid"></i>
+			</div>
+
+			<div>
+				<p class="dashboard-label">Categorías</p>
+				<h3 class="dashboard-number">
+					{{ total_categorias }}
+				</h3>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Total marcas -->
+
+	<div class="col-12 col-sm-6 col-xl-3">
+		<div class="dashboard-card">
+
+			<div class="dashboard-icon icon-marcas">
+				<i class="bi bi-tags"></i>
+			</div>
+
+			<div>
+				<p class="dashboard-label">Marcas</p>
+				<h3 class="dashboard-number">
+					{{ total_marcas }}
+				</h3>
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Stock bajo -->
+
+	<div class="col-12 col-sm-6 col-xl-3">
+		<div class="dashboard-card">
+
+			<div class="dashboard-icon icon-stock">
+				<i class="bi bi-exclamation-triangle"></i>
+			</div>
+
+			<div>
+				<p class="dashboard-label">Stock bajo</p>
+				<h3 class="dashboard-number text-danger">
+					{{ total_stock_bajo }}
+				</h3>
+			</div>
+
+		</div>
+	</div>
+
+</div>
+
+<!-- Informacion de productos -->
+
+<div class="row g-4">
+
+	<!-- Productos recientes -->
+
+	<div class="col-12 col-xl-8">
+		<div class="admin-card h-100">
+
+			<div class="admin-card-header">
+				<h5 class="mb-0 fw-bold">
+					<i class="bi bi-clock-history me-2"></i>
+					Productos recientes
+				</h5>
+			</div>
+
+			<div class="table-responsive">
+
+				<table class="table table-hover align-middle mb-0">
+
+					<thead class="table-light">
+						<tr>
+							<th>Producto</th>
+							<th>Categoría</th>
+							<th>Marca</th>
+							<th>Stock</th>
+							<th>Estado</th>
+						</tr>
+					</thead>
+
+					<tbody>
+
+						{% for producto in productos_recientes %}
+
+							<tr>
+
+								<td>
+									<div class="d-flex align-items-center gap-2">
+
+										{% if producto.imagen %}
+
+											<img src="{{ producto.imagen.url }}"
+												 alt="{{ producto.nombre }}"
+												 class="dashboard-producto-img">
+
+										{% else %}
+
+											<div class="dashboard-producto-placeholder">
+												<i class="bi bi-box-seam"></i>
+											</div>
+
+										{% endif %}
+
+										<span class="fw-medium">
+											{{ producto.nombre }}
+										</span>
+
+									</div>
+								</td>
+
+								<td>{{ producto.categoria.nombre }}</td>
+
+								<td>{{ producto.marca.nombre }}</td>
+
+								<td>
+
+									{% if producto.inventario %}
+
+										{% if producto.inventario.stock == 0 %}
+
+											<span class="badge text-bg-danger">
+												Sin stock
+											</span>
+
+										{% elif producto.inventario.stock <= 10 %}
+
+											<span class="badge text-bg-warning">
+												{{ producto.inventario.stock }}
+											</span>
+
+										{% else %}
+
+											<span class="badge text-bg-success">
+												{{ producto.inventario.stock }}
+											</span>
+
+										{% endif %}
+
+									{% else %}
+
+										<span class="badge text-bg-secondary">
+											Sin inventario
+										</span>
+
+									{% endif %}
+
+								</td>
+
+								<td>
+
+									{% if producto.visible %}
+
+										<span class="badge text-bg-success">
+											Visible
+										</span>
+
+									{% else %}
+
+										<span class="badge text-bg-secondary">
+											Oculto
+										</span>
+
+									{% endif %}
+
+								</td>
+
+							</tr>
+
+						{% empty %}
+
+							<tr>
+								<td colspan="5"
+									class="text-center text-secondary py-4">
+									No hay productos registrados.
+								</td>
+							</tr>
+
+						{% endfor %}
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+		</div>
+	</div>
+
+	<!-- Alertas de inventario -->
+
+	<div class="col-12 col-xl-4">
+		<div class="admin-card h-100">
+
+			<div class="admin-card-header">
+				<h5 class="mb-0 fw-bold text-danger">
+					<i class="bi bi-exclamation-triangle me-2"></i>
+					Alertas de stock
+				</h5>
+			</div>
+
+			<div class="p-3">
+
+				{% for inventario in productos_stock_bajo %}
+
+					<div class="stock-alerta">
+
+						<div>
+							<p class="fw-bold mb-1">
+								{{ inventario.producto.nombre }}
+							</p>
+
+							<small class="text-secondary">
+								Unidades disponibles
+							</small>
+						</div>
+
+						{% if inventario.stock == 0 %}
+
+							<span class="badge text-bg-danger">
+								Agotado
+							</span>
+
+						{% else %}
+
+							<span class="badge text-bg-warning">
+								{{ inventario.stock }} un.
+							</span>
+
+						{% endif %}
+
+					</div>
+
+				{% empty %}
+
+					<div class="text-center py-4">
+
+						<i class="bi bi-check-circle text-success fs-1"></i>
+
+						<p class="text-secondary mt-2 mb-0">
+							No hay alertas de stock bajo registradas.
+						</p>
+
+					</div>
+
+				{% endfor %}
+
+			</div>
+
+		</div>
+	</div>
+
+</div>
+
+{% endblock content %}

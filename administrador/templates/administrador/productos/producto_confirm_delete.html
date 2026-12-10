@@ -1,0 +1,302 @@
+
+{% extends 'administrador/base_admin.html' %}
+
+{% load static %}
+{% load l10n %}
+
+{% block title %}Eliminar producto{% endblock %}
+
+{% block content %}
+
+<!-- Encabezado de la pagina -->
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+	<div>
+
+		<h2 class="fw-bold mb-1">
+
+			<i class="bi bi-trash"></i>
+			Eliminar producto
+
+		</h2>
+
+		<p class="text-muted mb-0">
+
+			Confirme la eliminación del producto seleccionado.
+
+		</p>
+
+	</div>
+
+	<a href="{% url 'admin_producto_list' %}"
+	   class="btn btn-outline-secondary">
+
+		<i class="bi bi-arrow-left"></i>
+		Volver al listado
+
+	</a>
+
+</div>
+
+
+<!-- Confirmacion de eliminacion -->
+
+<div class="row justify-content-center">
+
+	<div class="col-lg-8 col-xl-7">
+
+		<div class="card border-0 shadow-sm">
+
+			<div class="card-header bg-danger text-white py-3">
+
+				<h5 class="fw-bold mb-0">
+
+					<i class="bi bi-exclamation-triangle-fill"></i>
+					Confirmar eliminación
+
+				</h5>
+
+			</div>
+
+
+			<div class="card-body p-4">
+
+				<div class="text-center mb-4">
+
+					<i class="bi bi-exclamation-circle text-danger display-4"></i>
+
+					<h4 class="fw-bold mt-3">
+
+						¿Desea eliminar este producto?
+
+					</h4>
+
+					<p class="text-muted">
+
+						Revise la información antes de continuar.
+
+					</p>
+
+				</div>
+
+
+				<!-- Informacion del producto -->
+
+				<div class="border rounded p-3 mb-4">
+
+					<div class="row align-items-center g-3">
+
+						<!-- Imagen -->
+
+						<div class="col-md-4 text-center">
+
+							{% if producto.imagen %}
+
+								<img src="{{ producto.imagen.url }}"
+									 alt="{{ producto.nombre }}"
+									 class="img-fluid rounded admin-imagen-eliminar">
+
+							{% else %}
+
+								<div class="admin-imagen-placeholder">
+
+									<i class="bi bi-image fs-1 text-muted"></i>
+
+									<p class="text-muted mb-0">
+
+										Sin imagen
+
+									</p>
+
+								</div>
+
+							{% endif %}
+
+						</div>
+
+
+						<!-- Datos del producto -->
+
+						<div class="col-md-8">
+
+							<h5 class="fw-bold">
+
+								{{ producto.nombre }}
+
+							</h5>
+
+							<p class="text-muted mb-3">
+
+								{{ producto.presentacion }}
+
+							</p>
+
+							<p class="mb-2">
+
+								<strong>Categoría:</strong>
+
+								{{ producto.categoria.nombre }}
+
+							</p>
+
+							<p class="mb-2">
+
+								<strong>Marca:</strong>
+
+								{{ producto.marca.nombre }}
+
+							</p>
+
+							<p class="mb-2">
+
+								<strong>Fabricante:</strong>
+
+								{{ producto.fabricante.nombre }}
+
+							</p>
+
+							<p class="mb-2">
+
+								<strong>Precio unitario:</strong>
+
+								${{ producto.precio_unitario|localize }}
+
+							</p>
+
+							<p class="mb-2">
+
+								<strong>Stock disponible:</strong>
+
+								{% if producto.inventario %}
+
+									{{ producto.inventario.stock }} unidades
+
+								{% else %}
+
+									Sin inventario
+
+								{% endif %}
+
+							</p>
+
+							<p class="mb-0">
+
+								<strong>Estado:</strong>
+
+								{% if producto.visible %}
+
+									<span class="badge bg-success">
+
+										Visible
+
+									</span>
+
+								{% else %}
+
+									<span class="badge bg-secondary">
+
+										Oculto
+
+									</span>
+
+								{% endif %}
+
+							</p>
+
+						</div>
+
+					</div>
+
+				</div>
+
+
+				<!-- Advertencia de eliminacion -->
+
+				<div class="alert alert-danger">
+
+					<h6 class="fw-bold">
+
+						<i class="bi bi-exclamation-triangle-fill"></i>
+						Importante
+
+					</h6>
+
+					<p class="mb-0">
+
+						Al eliminar este producto también se eliminará
+						su inventario asociado. Esta acción no se puede
+						deshacer.
+
+					</p>
+
+				</div>
+
+
+				<!-- Proteccion de cotizaciones -->
+
+				<div class="alert alert-info mb-4">
+
+					<h6 class="fw-bold">
+
+						<i class="bi bi-shield-check"></i>
+						Protección de cotizaciones
+
+					</h6>
+
+					<p class="mb-2">
+
+						Si el producto está asociado a una cotización,
+						el sistema impedirá su eliminación para conservar
+						los registros existentes.
+
+					</p>
+
+					<p class="mb-0">
+
+						Si desea retirar el producto del catálogo,
+						puede cambiar su estado a oculto desde la
+						opción editar.
+
+					</p>
+
+				</div>
+
+
+				<!-- Formulario de eliminacion -->
+
+				<form method="post">
+
+					{% csrf_token %}
+
+					<div class="d-flex flex-wrap justify-content-end gap-2">
+
+						<a href="{% url 'admin_producto_list' %}"
+						   class="btn btn-outline-secondary">
+
+							<i class="bi bi-x-lg"></i>
+							Cancelar
+
+						</a>
+
+						<button type="submit"
+								class="btn btn-danger">
+
+							<i class="bi bi-trash"></i>
+							Eliminar definitivamente
+
+						</button>
+
+					</div>
+
+				</form>
+
+			</div>
+
+		</div>
+
+	</div>
+
+</div>
+
+{% endblock content %}

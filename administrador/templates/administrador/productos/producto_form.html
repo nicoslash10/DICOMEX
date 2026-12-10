@@ -1,0 +1,717 @@
+
+{% extends 'administrador/base_admin.html' %}
+
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }} | DICOMEX{% endblock %}
+
+{% block content %}
+
+<!-- Ruta de navegacion -->
+
+<nav aria-label="Ruta de navegación" class="mb-2">
+
+	<ol class="breadcrumb producto-breadcrumb">
+
+		<li class="breadcrumb-item">
+
+			<a href="{% url 'admin_producto_list' %}">
+				Productos
+			</a>
+
+		</li>
+
+		<li class="breadcrumb-item active" aria-current="page">
+
+			{% if producto %}
+				Editar producto
+			{% else %}
+				Agregar producto
+			{% endif %}
+
+		</li>
+
+	</ol>
+
+</nav>
+
+
+<!-- Encabezado de la pagina -->
+
+<div class="producto-form-encabezado mb-3">
+
+	<h2 class="fw-bold mb-1">
+
+		{% if producto %}
+			Editar producto
+		{% else %}
+			Agregar producto
+		{% endif %}
+
+	</h2>
+
+	<p class="text-muted mb-0">
+
+		{% if producto %}
+
+			Actualiza la información del producto y su inventario.
+
+		{% else %}
+
+			Completa la información para incorporar un producto al catálogo.
+
+		{% endif %}
+
+	</p>
+
+</div>
+
+
+<!-- Formulario de producto -->
+
+<form method="post"
+	  enctype="multipart/form-data"
+	  class="producto-formulario">
+
+	{% csrf_token %}
+
+
+	<!-- Errores generales -->
+
+	{% if formulario.non_field_errors %}
+
+		<div class="alert alert-danger">
+
+			{{ formulario.non_field_errors }}
+
+		</div>
+
+	{% endif %}
+
+	{% if formulario_inventario.non_field_errors %}
+
+		<div class="alert alert-danger">
+
+			{{ formulario_inventario.non_field_errors }}
+
+		</div>
+
+	{% endif %}
+
+
+	<!-- Tarjeta principal -->
+
+	<div class="card producto-form-card mb-3">
+
+		<div class="card-body p-4">
+
+			<div class="row g-4">
+
+
+				<!-- Columna izquierda -->
+
+				<div class="col-lg-4 col-xl-3">
+
+
+					<!-- Imagen del producto -->
+
+					<div class="producto-imagen-contenedor">
+
+						{% if producto and producto.imagen %}
+
+							<img src="{{ producto.imagen.url }}"
+								 alt="{{ producto.nombre }}"
+								 id="vista-previa-imagen"
+								 class="admin-imagen-preview">
+
+							<div id="imagen-placeholder"
+								 class="producto-imagen-placeholder d-none">
+
+								<i class="bi bi-image"></i>
+
+							</div>
+
+						{% else %}
+
+							<img id="vista-previa-imagen"
+								 alt="Vista previa del producto"
+								 class="admin-imagen-preview d-none">
+
+							<div id="imagen-placeholder"
+								 class="producto-imagen-placeholder">
+
+								<i class="bi bi-image"></i>
+
+							</div>
+
+						{% endif %}
+
+
+						<!-- Boton para seleccionar imagen -->
+
+						<button type="button"
+								id="btn-seleccionar-imagen"
+								class="btn btn-warning producto-btn-imagen">
+
+							<i class="bi bi-upload me-1"></i>
+							Seleccionar imagen
+
+						</button>
+
+						<p class="producto-imagen-nombre mb-0"
+						   id="nombre-imagen"
+						   aria-live="polite">
+
+							{% if producto and producto.imagen %}
+								Imagen actual del producto
+							{% else %}
+								Selecciona una imagen
+							{% endif %}
+
+						</p>
+
+						<small class="text-muted">
+
+							Formatos de imagen: JPG, PNG, entre otros.
+
+						</small>
+
+					</div>
+
+
+					<!-- Campo de imagen -->
+
+					<div class="d-none">
+
+						{{ formulario.imagen }}
+
+					</div>
+
+
+					<!-- Errores de imagen -->
+
+					{% for error in formulario.imagen.errors %}
+
+						<div class="text-danger small mt-2">
+
+							{{ error }}
+
+						</div>
+
+					{% endfor %}
+
+
+					<!-- Quitar imagen existente -->
+
+					{% if producto and producto.imagen %}
+
+						<div class="form-check mt-3">
+
+							<input type="checkbox"
+								   name="imagen-clear"
+								   id="quitar-imagen"
+								   class="form-check-input">
+
+							<label for="quitar-imagen"
+								   class="form-check-label text-danger">
+
+								Quitar imagen actual
+
+							</label>
+
+						</div>
+
+					{% endif %}
+
+
+					<!-- Recomendacion de imagen -->
+
+					<div class="producto-imagen-informacion mt-3">
+
+						<h6 class="fw-bold">
+
+							Imagen del producto
+
+						</h6>
+
+						<p class="text-muted mb-0">
+
+							Usa una imagen clara, con el producto
+							centrado y preferentemente sobre fondo blanco.
+
+						</p>
+
+					</div>
+
+
+					<!-- Informacion de precios -->
+
+					<div class="producto-info-precios mt-3">
+
+						<h6 class="fw-bold mb-2">
+
+							<i class="bi bi-info-circle me-1"></i>
+							Precios por cantidad
+
+						</h6>
+
+						<p class="mb-2">
+
+							El precio mayorista se aplica desde
+							<strong id="cantidad-mayorista-info">-</strong>
+							unidades del mismo producto.
+
+						</p>
+
+						<p class="mb-0">
+
+							Si el producto no se vende por caja,
+							ingresa 0 en el precio por caja.
+
+						</p>
+
+					</div>
+
+
+					<!-- Informacion de inventario -->
+
+					<div class="producto-info-stock mt-3">
+
+						<h6 class="fw-bold mb-2">
+
+							<i class="bi bi-boxes me-1"></i>
+							Control de inventario
+
+						</h6>
+
+						<p class="mb-0">
+
+							Un stock igual o inferior a 10 unidades
+							se considera stock bajo.
+
+						</p>
+
+					</div>
+
+				</div>
+
+
+				<!-- Columna derecha -->
+
+				<div class="col-lg-8 col-xl-9">
+
+					<div class="row">
+
+
+						<!-- Nombre del producto -->
+
+						<div class="col-12">
+
+							{{ formulario.nombre|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Categoria -->
+
+						<div class="col-md-6">
+
+							{{ formulario.categoria|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Marca -->
+
+						<div class="col-md-6">
+
+							{{ formulario.marca|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Fabricante -->
+
+						<div class="col-md-6">
+
+							{{ formulario.fabricante|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Stock -->
+
+						<div class="col-md-6">
+
+							{{ formulario_inventario.stock|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Descripcion -->
+
+						<div class="col-12">
+
+							{{ formulario.descripcion|as_crispy_field }}
+
+						</div>
+
+
+						<!-- Presentacion -->
+
+						<div class="col-12">
+
+							{{ formulario.presentacion|as_crispy_field }}
+
+						</div>
+
+					</div>
+
+
+					<!-- Precios y condiciones de venta -->
+
+					<div class="producto-form-seccion">
+
+						<h6 class="fw-bold mb-3">
+
+							<i class="bi bi-currency-dollar me-1"></i>
+							Precios y condiciones de venta
+
+						</h6>
+
+						<div class="row">
+
+
+							<!-- Precio unitario -->
+
+							<div class="col-md-6">
+
+								{{ formulario.precio_unitario|as_crispy_field }}
+
+							</div>
+
+
+							<!-- Precio mayorista -->
+
+							<div class="col-md-6">
+
+								{{ formulario.precio_mayorista|as_crispy_field }}
+
+							</div>
+
+
+							<!-- Cantidad minima mayorista -->
+
+							<div class="col-md-6">
+
+								{{ formulario.cantidad_minima_mayorista|as_crispy_field }}
+
+							</div>
+
+
+							<!-- Unidades por caja -->
+
+							<div class="col-md-6">
+
+								{{ formulario.unidades_por_caja|as_crispy_field }}
+
+							</div>
+
+
+							<!-- Precio por caja -->
+
+							<div class="col-md-6">
+
+								{{ formulario.precio_caja|as_crispy_field }}
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<!-- Publicacion del producto -->
+
+					<div class="producto-form-seccion">
+
+						<h6 class="fw-bold mb-3">
+
+							<i class="bi bi-eye me-1"></i>
+							Publicación del producto
+
+						</h6>
+
+						<div class="row">
+
+							<div class="col-md-6">
+
+								{{ formulario.visible|as_crispy_field }}
+
+							</div>
+
+							<div class="col-md-6">
+
+								{{ formulario.destacado|as_crispy_field }}
+
+							</div>
+
+						</div>
+
+					</div>
+
+
+					<!-- Campos obligatorios -->
+
+					<small class="text-muted">
+
+						* Campos obligatorios
+
+					</small>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</div>
+
+
+	<!-- Botones del formulario -->
+
+	<div class="producto-form-acciones">
+
+		<a href="{% url 'admin_producto_list' %}"
+		   class="btn producto-btn-cancelar">
+
+			Cancelar
+
+		</a>
+
+		<button type="submit"
+				class="btn btn-warning producto-btn-guardar">
+
+			<i class="bi bi-floppy me-1"></i>
+
+			{% if producto %}
+				Guardar cambios
+			{% else %}
+				Guardar producto
+			{% endif %}
+
+		</button>
+
+	</div>
+
+</form>
+
+{% endblock content %}
+
+
+{% block scripts %}
+
+<script>
+
+	/* ---------------- Elementos del formulario ---------------- */
+
+	const inputImagen = document.getElementById('id_imagen');
+
+	const vistaPrevia = document.getElementById('vista-previa-imagen');
+
+	const placeholder = document.getElementById('imagen-placeholder');
+
+	const eliminarImagen = document.getElementById('quitar-imagen');
+
+	const eliminarImagenDjango = document.getElementById('imagen-clear_id');
+
+	const botonImagen = document.getElementById('btn-seleccionar-imagen');
+
+	const nombreImagen = document.getElementById('nombre-imagen');
+
+	const imagenOriginal = vistaPrevia.getAttribute('src');
+
+	const cantidadMayorista = document.getElementById(
+		'id_cantidad_minima_mayorista'
+	);
+
+	const cantidadMayoristaInfo = document.getElementById(
+		'cantidad-mayorista-info'
+	);
+
+
+	/* ---------------- Campo para quitar imagen ---------------- */
+
+	if (eliminarImagen && eliminarImagenDjango) {
+
+		eliminarImagenDjango.disabled = true;
+
+		eliminarImagen.checked = eliminarImagenDjango.checked;
+
+	}
+
+
+	/* ---------------- Seleccionar imagen ---------------- */
+
+	if (botonImagen && inputImagen) {
+
+		botonImagen.addEventListener('click', function() {
+
+			inputImagen.click();
+
+		});
+
+	}
+
+
+	/* ---------------- Restaurar imagen original ---------------- */
+
+	function restaurarImagen() {
+
+		if (imagenOriginal && !(eliminarImagen && eliminarImagen.checked)) {
+
+			vistaPrevia.src = imagenOriginal;
+
+			vistaPrevia.classList.remove('d-none');
+
+			placeholder.classList.add('d-none');
+
+			nombreImagen.textContent = 'Imagen actual del producto';
+
+		} else {
+
+			vistaPrevia.removeAttribute('src');
+
+			vistaPrevia.classList.add('d-none');
+
+			placeholder.classList.remove('d-none');
+
+			if (eliminarImagen && eliminarImagen.checked) {
+
+				nombreImagen.textContent = 'Se quitará la imagen actual';
+
+			} else {
+
+				nombreImagen.textContent = 'Selecciona una imagen';
+
+			}
+
+		}
+
+	}
+
+
+	/* ---------------- Vista previa de imagen ---------------- */
+
+	if (inputImagen) {
+
+		inputImagen.addEventListener('change', function() {
+
+			const archivo = this.files[0];
+
+			if (archivo && archivo.type.startsWith('image/')) {
+
+				const lector = new FileReader();
+
+				if (eliminarImagen) {
+
+					eliminarImagen.checked = false;
+
+				}
+
+				lector.onload = function(evento) {
+
+					if (inputImagen.files[0] !== archivo) {
+
+						return;
+
+					}
+
+					vistaPrevia.src = evento.target.result;
+
+					vistaPrevia.classList.remove('d-none');
+
+					placeholder.classList.add('d-none');
+
+					nombreImagen.textContent = archivo.name;
+
+				};
+
+				lector.readAsDataURL(archivo);
+
+			} else {
+
+				if (archivo) {
+
+					this.value = '';
+
+				}
+
+				restaurarImagen();
+
+			}
+
+		});
+
+	}
+
+
+	/* ---------------- Quitar imagen existente ---------------- */
+
+	if (eliminarImagen) {
+
+		eliminarImagen.addEventListener('change', function() {
+
+			if (this.checked && inputImagen) {
+
+				inputImagen.value = '';
+
+			}
+
+			restaurarImagen();
+
+		});
+
+	}
+
+	restaurarImagen();
+
+
+	/* ---------------- Informacion de precio mayorista ---------------- */
+
+	function actualizarCantidadMayorista() {
+
+		if (cantidadMayorista && cantidadMayoristaInfo) {
+
+			const cantidad = parseInt(cantidadMayorista.value);
+
+			if (cantidad >= 2) {
+
+				cantidadMayoristaInfo.textContent = cantidad;
+
+			} else {
+
+				cantidadMayoristaInfo.textContent = 'la cantidad mínima de';
+
+			}
+
+		}
+
+	}
+
+
+	if (cantidadMayorista) {
+
+		cantidadMayorista.addEventListener(
+			'input',
+			actualizarCantidadMayorista
+		);
+
+		actualizarCantidadMayorista();
+
+	}
+
+</script>
+
+{% endblock scripts %}

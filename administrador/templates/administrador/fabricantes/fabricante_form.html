@@ -1,0 +1,632 @@
+{% extends 'administrador/base_admin.html' %}
+{% load static %}
+
+
+{% block title %}
+
+	{{ titulo }} | DICOMEX
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="producto-formulario">
+
+
+	<!-- ---------------- Breadcrumb ---------------- -->
+
+	<nav aria-label="breadcrumb"
+		 class="producto-breadcrumb mb-3">
+
+		<ol class="breadcrumb">
+
+			<li class="breadcrumb-item">
+
+				<a href="{% url 'dashboard' %}">
+
+					Inicio
+
+				</a>
+
+			</li>
+
+			<li class="breadcrumb-item">
+
+				<a href="{% url 'admin_fabricante_list' %}">
+
+					Fabricantes
+
+				</a>
+
+			</li>
+
+			<li class="breadcrumb-item active"
+				aria-current="page">
+
+				{{ titulo }}
+
+			</li>
+
+		</ol>
+
+	</nav>
+
+
+	<!-- ---------------- Encabezado ---------------- -->
+
+	<div class="producto-form-encabezado mb-4">
+
+		<h2 class="fw-bold mb-1">
+
+			<i class="bi bi-buildings me-2"></i>
+
+			{{ titulo }}
+
+		</h2>
+
+		<p class="text-muted mb-0">
+
+			{% if fabricante %}
+
+				Actualiza la información y el logo del fabricante.
+
+			{% else %}
+
+				Registra una nueva empresa fabricante de productos.
+
+			{% endif %}
+
+		</p>
+
+	</div>
+
+
+	<!-- ---------------- Formulario ---------------- -->
+
+	<form method="post"
+		  enctype="multipart/form-data">
+
+		{% csrf_token %}
+
+
+		<div class="card admin-card producto-form-card">
+
+
+			<!-- Encabezado de la tarjeta -->
+
+			<div class="card-header admin-card-header">
+
+				<h5 class="fw-semibold mb-0">
+
+					<i class="bi bi-buildings me-2"></i>
+
+					Información del fabricante
+
+				</h5>
+
+			</div>
+
+
+			<div class="card-body p-4">
+
+
+				<!-- Errores generales -->
+
+				{% if formulario.non_field_errors %}
+
+					<div class="alert alert-danger">
+
+						{% for error in formulario.non_field_errors %}
+
+							<div>
+
+								{{ error }}
+
+							</div>
+
+						{% endfor %}
+
+					</div>
+
+				{% endif %}
+
+
+				<div class="row g-4">
+
+
+					<!-- ================================================== -->
+					<!-- LOGO DEL FABRICANTE -->
+					<!-- ================================================== -->
+
+					<div class="col-12 col-lg-4">
+
+						<label class="form-label fw-semibold">
+
+							Logo del fabricante
+
+						</label>
+
+
+						<!-- Vista previa -->
+
+						<div class="producto-imagen-contenedor">
+
+							<div class="ratio ratio-1x1">
+
+								<img id="vistaPreviaImagen"
+
+									 {% if fabricante.imagen %}
+
+										 src="{{ fabricante.imagen.url }}"
+
+									 {% endif %}
+
+									 alt="Logo del fabricante"
+
+									 class="rounded object-fit-contain {% if not fabricante.imagen %}d-none{% endif %}">
+
+
+								<div id="imagenPlaceholder"
+
+									 class="producto-imagen-placeholder d-flex flex-column align-items-center justify-content-center {% if fabricante.imagen %}d-none{% endif %}">
+
+									<i class="bi bi-buildings display-4"></i>
+
+									<span class="mt-2">
+
+										Sin logo
+
+									</span>
+
+								</div>
+
+							</div>
+
+						</div>
+
+
+						<!-- Campo original de Django -->
+
+						<div class="d-none producto-campo-imagen">
+
+							{{ formulario.imagen }}
+
+						</div>
+
+
+						<!-- Boton para seleccionar logo -->
+
+						<button type="button"
+								id="btnSeleccionarImagen"
+								class="btn btn-warning producto-btn-imagen w-100 mt-3">
+
+							<i class="bi bi-image me-2"></i>
+
+							{% if fabricante.imagen %}
+
+								Cambiar logo
+
+							{% else %}
+
+								Seleccionar logo
+
+							{% endif %}
+
+						</button>
+
+
+						<!-- Nombre del archivo -->
+
+						<p id="nombreImagen"
+						   class="producto-imagen-nombre text-muted text-center small mt-2 mb-2">
+
+							{% if fabricante.imagen %}
+
+								Logo actual del fabricante
+
+							{% else %}
+
+								Ningún archivo seleccionado
+
+							{% endif %}
+
+						</p>
+
+
+						<!-- Eliminar logo actual -->
+
+						{% if fabricante.imagen %}
+
+							<div class="form-check mt-3">
+
+								<input type="checkbox"
+									   class="form-check-input"
+									   id="eliminarImagen">
+
+								<label class="form-check-label text-danger"
+									   for="eliminarImagen">
+
+									Quitar logo actual
+
+								</label>
+
+							</div>
+
+						{% endif %}
+
+
+						<!-- Errores de imagen -->
+
+						{% for error in formulario.imagen.errors %}
+
+							<div class="text-danger small mt-2">
+
+								{{ error }}
+
+							</div>
+
+						{% endfor %}
+
+
+						<!-- Informacion de imagen -->
+
+						<div class="producto-imagen-informacion mt-3">
+
+							<small class="text-muted">
+
+								<i class="bi bi-info-circle me-1"></i>
+
+								Se recomienda utilizar imágenes PNG o JPG,
+								preferentemente con fondo transparente.
+
+							</small>
+
+						</div>
+
+					</div>
+
+
+					<!-- ================================================== -->
+					<!-- DATOS DEL FABRICANTE -->
+					<!-- ================================================== -->
+
+					<div class="col-12 col-lg-8">
+
+
+						<!-- Informacion general -->
+
+						<div class="producto-form-seccion">
+
+							<h5 class="fw-semibold mb-3">
+
+								<i class="bi bi-info-circle me-2"></i>
+
+								Información general
+
+							</h5>
+
+
+							<div class="mb-4">
+
+								<label for="{{ formulario.nombre.id_for_label }}"
+									   class="form-label fw-semibold">
+
+									{{ formulario.nombre.label }}
+
+									<span class="text-danger">*</span>
+
+								</label>
+
+
+								{{ formulario.nombre }}
+
+
+								{% if formulario.nombre.help_text %}
+
+									<div class="form-text">
+
+										{{ formulario.nombre.help_text }}
+
+									</div>
+
+								{% endif %}
+
+
+								{% for error in formulario.nombre.errors %}
+
+									<div class="text-danger small mt-1">
+
+										{{ error }}
+
+									</div>
+
+								{% endfor %}
+
+							</div>
+
+						</div>
+
+
+						<!-- Informacion adicional -->
+
+						<div class="alert alert-info mt-4 mb-0">
+
+							<div class="d-flex align-items-start gap-2">
+
+								<i class="bi bi-info-circle-fill fs-5"></i>
+
+								<div>
+
+									<h6 class="fw-semibold mb-2">
+
+										Información importante
+
+									</h6>
+
+									<p class="mb-2">
+
+										Los fabricantes registrados estarán disponibles
+										al momento de agregar o editar productos.
+
+									</p>
+
+									<p class="mb-0">
+
+										El logo es opcional y permite identificar
+										visualmente a cada empresa fabricante.
+
+									</p>
+
+								</div>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+
+			<!-- ================================================== -->
+			<!-- BOTONES DEL FORMULARIO -->
+			<!-- ================================================== -->
+
+			<div class="card-footer bg-white p-4">
+
+				<div class="producto-form-acciones d-flex flex-wrap justify-content-end gap-2">
+
+					<a href="{% url 'admin_fabricante_list' %}"
+					   class="btn btn-outline-secondary producto-btn-cancelar">
+
+						<i class="bi bi-x-circle me-2"></i>
+
+						Cancelar
+
+					</a>
+
+
+					<button type="submit"
+							class="btn btn-warning fw-semibold producto-btn-guardar">
+
+						<i class="bi bi-check-circle me-2"></i>
+
+						{{ texto_boton }}
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</form>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+
+	document.addEventListener('DOMContentLoaded', function () {
+
+		// Obtener elementos del formulario
+
+		const inputImagen = document.getElementById('id_imagen');
+
+		const btnSeleccionarImagen = document.getElementById('btnSeleccionarImagen');
+
+		const vistaPreviaImagen = document.getElementById('vistaPreviaImagen');
+
+		const imagenPlaceholder = document.getElementById('imagenPlaceholder');
+
+		const nombreImagen = document.getElementById('nombreImagen');
+
+		const eliminarImagen = document.getElementById('eliminarImagen');
+
+		const limpiarImagenDjango = document.getElementById('imagen-clear_id');
+
+
+		// Guardar imagen original
+
+		const imagenOriginal = vistaPreviaImagen.getAttribute('src') || '';
+
+		const nombreOriginal = nombreImagen.textContent.trim();
+
+
+		// Mostrar imagen
+
+		function mostrarImagen(ruta) {
+
+			vistaPreviaImagen.src = ruta;
+
+			vistaPreviaImagen.classList.remove('d-none');
+
+			imagenPlaceholder.classList.add('d-none');
+
+		}
+
+
+		// Ocultar imagen
+
+		function ocultarImagen() {
+
+			vistaPreviaImagen.removeAttribute('src');
+
+			vistaPreviaImagen.classList.add('d-none');
+
+			imagenPlaceholder.classList.remove('d-none');
+
+		}
+
+
+		// Restaurar imagen original
+
+		function restaurarImagen() {
+
+			if (imagenOriginal) {
+
+				mostrarImagen(imagenOriginal);
+
+			} else {
+
+				ocultarImagen();
+
+			}
+
+			nombreImagen.textContent = nombreOriginal;
+
+		}
+
+
+		// Abrir selector de archivos
+
+		btnSeleccionarImagen.addEventListener('click', function () {
+
+			inputImagen.click();
+
+		});
+
+
+		// Mostrar vista previa de la imagen seleccionada
+
+		inputImagen.addEventListener('change', function () {
+
+			const archivo = this.files[0];
+
+			if (archivo) {
+
+				// Validar tipo de archivo
+
+				if (!archivo.type.startsWith('image/')) {
+
+					alert('Seleccione un archivo de imagen válido.');
+
+					inputImagen.value = '';
+
+					if (eliminarImagen && eliminarImagen.checked) {
+
+						ocultarImagen();
+
+						nombreImagen.textContent = 'Se quitará el logo actual';
+
+					} else {
+
+						restaurarImagen();
+
+					}
+
+					return;
+
+				}
+
+
+				// Desmarcar eliminacion de imagen
+
+				if (eliminarImagen) {
+
+					eliminarImagen.checked = false;
+
+				}
+
+				if (limpiarImagenDjango) {
+
+					limpiarImagenDjango.checked = false;
+
+				}
+
+
+				// Leer archivo seleccionado
+
+				const lector = new FileReader();
+
+				lector.onload = function (evento) {
+
+					mostrarImagen(evento.target.result);
+
+				};
+
+				lector.readAsDataURL(archivo);
+
+
+				// Mostrar nombre del archivo
+
+				nombreImagen.textContent = archivo.name;
+
+			} else {
+
+				if (eliminarImagen && eliminarImagen.checked) {
+
+					ocultarImagen();
+
+					nombreImagen.textContent = 'Se quitará el logo actual';
+
+				} else {
+
+					restaurarImagen();
+
+				}
+
+			}
+
+		});
+
+
+		// Quitar logo actual
+
+		if (eliminarImagen && limpiarImagenDjango) {
+
+			eliminarImagen.addEventListener('change', function () {
+
+				limpiarImagenDjango.checked = this.checked;
+
+				if (this.checked) {
+
+					inputImagen.value = '';
+
+					ocultarImagen();
+
+					nombreImagen.textContent = 'Se quitará el logo actual';
+
+				} else {
+
+					restaurarImagen();
+
+				}
+
+			});
+
+		}
+
+	});
+
+</script>
+
+{% endblock %}

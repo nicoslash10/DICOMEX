@@ -1,0 +1,546 @@
+{% extends 'administrador/base_admin.html' %}
+
+{% load static %}
+
+{% block title %}{{ titulo }} | DICOMEX{% endblock %}
+
+{% block content %}
+
+<div class="producto-formulario">
+
+	<!-- Ruta de navegacion -->
+
+	<nav class="producto-breadcrumb mb-3"
+		 aria-label="breadcrumb">
+
+		<ol class="breadcrumb mb-0">
+
+			<li class="breadcrumb-item">
+
+				<a href="{% url 'dashboard' %}">
+					Inicio
+				</a>
+
+			</li>
+
+			<li class="breadcrumb-item">
+
+				<a href="{% url 'admin_marca_list' %}">
+					Marcas
+				</a>
+
+			</li>
+
+			<li class="breadcrumb-item active"
+				aria-current="page">
+
+				{{ titulo }}
+
+			</li>
+
+		</ol>
+
+	</nav>
+
+
+	<!-- Encabezado de la pagina -->
+
+	<div class="producto-form-encabezado mb-4">
+
+		<h2 class="fw-bold mb-1">
+
+			<i class="bi bi-tag-fill"></i>
+			{{ titulo }}
+
+		</h2>
+
+		<p class="text-muted mb-0">
+
+			{% if marca %}
+
+				Modifica la información de la marca seleccionada.
+
+			{% else %}
+
+				Registra una nueva marca para los productos del catálogo.
+
+			{% endif %}
+
+		</p>
+
+	</div>
+
+
+	<!-- Formulario de marca -->
+
+	<form method="POST"
+		  enctype="multipart/form-data">
+
+		{% csrf_token %}
+
+		<div class="card border-0 shadow-sm producto-form-card">
+
+			<!-- Encabezado del formulario -->
+
+			<div class="card-header bg-white py-3">
+
+				<h5 class="fw-bold mb-0">
+
+					<i class="bi bi-info-circle me-2"></i>
+					Información de la marca
+
+				</h5>
+
+			</div>
+
+
+			<!-- Contenido del formulario -->
+
+			<div class="card-body p-4">
+
+				<!-- Errores generales -->
+
+				{% if formulario.non_field_errors %}
+
+					<div class="alert alert-danger">
+
+						{% for error in formulario.non_field_errors %}
+
+							<div>{{ error }}</div>
+
+						{% endfor %}
+
+					</div>
+
+				{% endif %}
+
+
+				<div class="row g-4">
+
+					<!-- Columna del logo -->
+
+					<div class="col-lg-4">
+
+						<h6 class="fw-bold mb-3">
+
+							<i class="bi bi-image me-1"></i>
+							Logo de la marca
+
+						</h6>
+
+
+						<!-- Vista previa del logo -->
+
+						<div class="producto-imagen-contenedor mb-3">
+
+							<div class="ratio ratio-1x1">
+
+								<img
+									id="vistaPreviaImagen"
+									{% if marca.imagen %}
+										src="{{ marca.imagen.url }}"
+									{% endif %}
+									alt="Vista previa del logo"
+									class="rounded object-fit-contain {% if not marca.imagen %}d-none{% endif %}">
+
+
+								<!-- Icono cuando no existe imagen -->
+
+								<div
+									id="imagenPlaceholder"
+									class="producto-imagen-placeholder d-flex flex-column align-items-center justify-content-center {% if marca.imagen %}d-none{% endif %}">
+
+									<i class="bi bi-tag-fill fs-1 text-muted"></i>
+
+									<p class="text-muted mt-2 mb-0">
+
+										Sin logo
+
+									</p>
+
+								</div>
+
+							</div>
+
+						</div>
+
+
+						<!-- Campo original de Django -->
+
+						<div class="d-none">
+
+							{{ formulario.imagen }}
+
+						</div>
+
+
+						<!-- Boton para seleccionar imagen -->
+
+						<button
+							type="button"
+							id="btnSeleccionarImagen"
+							class="btn btn-warning producto-btn-imagen w-100">
+
+							<i class="bi bi-upload me-1"></i>
+
+							{% if marca.imagen %}
+
+								Cambiar logo
+
+							{% else %}
+
+								Seleccionar logo
+
+							{% endif %}
+
+						</button>
+
+
+						<!-- Nombre del archivo -->
+
+						<p id="nombreImagen"
+						   class="producto-imagen-nombre text-muted small text-center mt-2 mb-2">
+
+							{% if marca.imagen %}
+
+								Logo actual de la marca
+
+							{% else %}
+
+								Ningún archivo seleccionado
+
+							{% endif %}
+
+						</p>
+
+
+						<!-- Eliminar logo existente -->
+
+						{% if marca.imagen %}
+
+							<div class="form-check admin-imagen-eliminar mt-3">
+
+								<input
+									type="checkbox"
+									class="form-check-input"
+									id="eliminarImagen">
+
+								<label
+									class="form-check-label text-danger"
+									for="eliminarImagen">
+
+									Quitar logo actual
+
+								</label>
+
+							</div>
+
+						{% endif %}
+
+
+						<!-- Errores de imagen -->
+
+						{% for error in formulario.imagen.errors %}
+
+							<div class="text-danger small mt-2">
+
+								<i class="bi bi-exclamation-circle"></i>
+								{{ error }}
+
+							</div>
+
+						{% endfor %}
+
+
+						<!-- Informacion del logo -->
+
+						<div class="producto-imagen-informacion mt-3">
+
+							<small class="text-muted">
+
+								<i class="bi bi-info-circle me-1"></i>
+
+								El logo es opcional. Se recomienda utilizar
+								una imagen PNG con fondo transparente
+								o una imagen JPG de buena calidad.
+
+							</small>
+
+						</div>
+
+					</div>
+
+
+					<!-- Columna de informacion -->
+
+					<div class="col-lg-8">
+
+						<div class="producto-form-seccion">
+
+							<h6 class="fw-bold mb-3">
+
+								<i class="bi bi-card-text me-1"></i>
+								Información general
+
+							</h6>
+
+
+							<!-- Nombre de la marca -->
+
+							<div class="mb-4">
+
+								<label
+									for="{{ formulario.nombre.id_for_label }}"
+									class="form-label fw-semibold">
+
+									{{ formulario.nombre.label }}
+
+									<span class="text-danger">*</span>
+
+								</label>
+
+								{{ formulario.nombre }}
+
+								{% if formulario.nombre.help_text %}
+
+									<div class="form-text">
+
+										{{ formulario.nombre.help_text }}
+
+									</div>
+
+								{% endif %}
+
+
+								<!-- Errores del campo nombre -->
+
+								{% for error in formulario.nombre.errors %}
+
+									<div class="text-danger small mt-1">
+
+										<i class="bi bi-exclamation-circle"></i>
+										{{ error }}
+
+									</div>
+
+								{% endfor %}
+
+							</div>
+
+
+							<!-- Informacion adicional -->
+
+							<div class="alert alert-info mb-0">
+
+								<div class="d-flex align-items-start gap-2">
+
+									<i class="bi bi-info-circle-fill"></i>
+
+									<div>
+
+										<strong>Información importante</strong>
+
+										<p class="mb-0 mt-1">
+
+											Las marcas registradas estarán disponibles
+											al momento de agregar o editar productos
+											y en los filtros del catálogo público.
+
+										</p>
+
+										<p class="mb-0 mt-2">
+
+											El logo permitirá identificar visualmente
+											la marca en el panel administrativo.
+
+										</p>
+
+									</div>
+
+								</div>
+
+							</div>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</div>
+
+
+			<!-- Botones del formulario -->
+
+			<div class="card-footer bg-white p-4">
+
+				<div class="producto-form-acciones d-flex flex-wrap justify-content-end gap-2">
+
+					<!-- Cancelar -->
+
+					<a href="{% url 'admin_marca_list' %}"
+					   class="btn btn-outline-secondary producto-btn-cancelar">
+
+						<i class="bi bi-x-lg"></i>
+						Cancelar
+
+					</a>
+
+
+					<!-- Guardar marca -->
+
+					<button type="submit"
+							class="btn btn-warning producto-btn-guardar">
+
+						<i class="bi bi-floppy"></i>
+						{{ texto_boton }}
+
+					</button>
+
+				</div>
+
+			</div>
+
+		</div>
+
+	</form>
+
+</div>
+
+{% endblock content %}
+
+
+{% block scripts %}
+
+<script>
+
+	// Elementos del formulario
+
+	const inputImagen = document.getElementById('id_imagen');
+
+	const btnSeleccionarImagen = document.getElementById(
+		'btnSeleccionarImagen'
+	);
+
+	const vistaPreviaImagen = document.getElementById(
+		'vistaPreviaImagen'
+	);
+
+	const imagenPlaceholder = document.getElementById(
+		'imagenPlaceholder'
+	);
+
+	const nombreImagen = document.getElementById(
+		'nombreImagen'
+	);
+
+	const eliminarImagen = document.getElementById(
+		'eliminarImagen'
+	);
+
+	const eliminarImagenDjango = document.getElementById(
+		'imagen-clear_id'
+	);
+
+
+	// Guardar referencia del logo original
+
+	const imagenOriginal = vistaPreviaImagen.getAttribute('src');
+
+
+	// Abrir selector de archivos
+
+	btnSeleccionarImagen.addEventListener('click', function() {
+
+		inputImagen.click();
+
+	});
+
+
+	// Mostrar vista previa del logo seleccionado
+
+	inputImagen.addEventListener('change', function() {
+
+		const archivo = this.files[0];
+
+		if (archivo) {
+
+			const lector = new FileReader();
+
+			lector.onload = function(evento) {
+
+				vistaPreviaImagen.src = evento.target.result;
+
+				vistaPreviaImagen.classList.remove('d-none');
+
+				imagenPlaceholder.classList.add('d-none');
+
+			};
+
+			lector.readAsDataURL(archivo);
+
+			nombreImagen.textContent = archivo.name;
+
+
+			// Cancelar eliminacion si se selecciona otro logo
+
+			if (eliminarImagen) {
+
+				eliminarImagen.checked = false;
+
+			}
+
+			if (eliminarImagenDjango) {
+
+				eliminarImagenDjango.checked = false;
+
+			}
+
+		}
+
+	});
+
+
+	// Quitar logo existente
+
+	if (eliminarImagen && eliminarImagenDjango) {
+
+		eliminarImagen.addEventListener('change', function() {
+
+			eliminarImagenDjango.checked = this.checked;
+
+			if (this.checked) {
+
+				inputImagen.value = '';
+
+				vistaPreviaImagen.classList.add('d-none');
+
+				imagenPlaceholder.classList.remove('d-none');
+
+				nombreImagen.textContent =
+					'El logo se quitará al guardar los cambios';
+
+			} else {
+
+				if (imagenOriginal) {
+
+					vistaPreviaImagen.src = imagenOriginal;
+
+					vistaPreviaImagen.classList.remove('d-none');
+
+					imagenPlaceholder.classList.add('d-none');
+
+					nombreImagen.textContent =
+						'Logo actual de la marca';
+
+				}
+
+			}
+
+		});
+
+	}
+
+</script>
+
+{% endblock scripts %}

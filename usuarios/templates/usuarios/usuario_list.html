@@ -1,0 +1,508 @@
+{% extends 'administrador/base_admin.html' %}
+
+{% block title %}Administración de usuarios | DICOMEX{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+
+	<!-- Encabezado -->
+
+	<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+		<div>
+
+			<h2 class="fw-bold mb-1">
+				<i class="bi bi-people-fill me-2"></i>
+				Administración de usuarios
+			</h2>
+
+			<p class="text-muted mb-0">
+				Gestiona las cuentas autorizadas para acceder al sistema.
+			</p>
+
+		</div>
+
+		<a href="{% url 'admin_usuario_create' %}"
+			class="btn btn-warning fw-semibold">
+
+			<i class="bi bi-person-plus-fill me-2"></i>
+			Crear usuario
+
+		</a>
+
+	</div>
+
+
+	<!-- Filtros -->
+
+	<div class="card border-0 shadow-sm mb-4">
+
+		<div class="card-body">
+
+			<form method="GET">
+
+				<div class="row g-3 align-items-end">
+
+					<div class="col-12 col-lg-5">
+
+						<label class="form-label">
+							Buscar usuario
+						</label>
+
+						<input
+							type="text"
+							name="q"
+							class="form-control"
+							placeholder="Nombre de usuario o correo"
+							value="{{ query }}"
+						>
+
+					</div>
+
+					<div class="col-6 col-lg-2">
+
+						<label class="form-label">
+							Estado
+						</label>
+
+						<select name="estado" class="form-select">
+
+							<option value="">Todos</option>
+
+							<option value="activo"
+								{% if estado_seleccionado == 'activo' %}selected{% endif %}>
+								Activo
+							</option>
+
+							<option value="inactivo"
+								{% if estado_seleccionado == 'inactivo' %}selected{% endif %}>
+								Inactivo
+							</option>
+
+						</select>
+
+					</div>
+
+					<div class="col-6 col-lg-3">
+
+						<label class="form-label">
+							Tipo de cuenta
+						</label>
+
+						<select name="grupo" class="form-select">
+
+							<option value="">Todos</option>
+
+							<option value="superusuario"
+								{% if grupo_seleccionado == 'superusuario' %}selected{% endif %}>
+								Superusuario
+							</option>
+
+							<option value="administrador"
+								{% if grupo_seleccionado == 'administrador' %}selected{% endif %}>
+								Administrador
+							</option>
+
+							<option value="inventario"
+								{% if grupo_seleccionado == 'inventario' %}selected{% endif %}>
+								Encargado de inventario
+							</option>
+
+						</select>
+
+					</div>
+
+					<div class="col-12 col-lg-2">
+
+						<div class="d-flex gap-2">
+
+							<button type="submit"
+								class="btn btn-primary flex-grow-1">
+
+								<i class="bi bi-search"></i>
+
+								Buscar
+
+							</button>
+
+							<a href="{% url 'admin_usuario_list' %}"
+								class="btn btn-outline-secondary"
+								title="Limpiar filtros">
+
+								<i class="bi bi-arrow-clockwise"></i>
+
+							</a>
+
+						</div>
+
+					</div>
+
+				</div>
+
+			</form>
+
+		</div>
+
+	</div>
+
+
+	<!-- Usuarios registrados -->
+
+	<div class="card border-0 shadow-sm">
+
+		<div class="card-header bg-white border-bottom p-3">
+
+			<div class="d-flex justify-content-between align-items-center">
+
+				<h5 class="fw-bold mb-0">
+					Usuarios registrados
+				</h5>
+
+				<span class="badge bg-primary rounded-pill">
+
+					{{ total_usuarios }}
+					usuario{{ total_usuarios|pluralize:"s" }}
+
+				</span>
+
+			</div>
+
+		</div>
+
+		<div class="card-body p-0">
+
+			<div class="table-responsive">
+
+				<table class="table table-hover align-middle mb-0">
+
+					<thead class="table-light">
+
+						<tr>
+
+							<th class="ps-3">Usuario</th>
+
+							<th>Correo electrónico</th>
+
+							<th>Estado</th>
+
+							<th>Tipo de cuenta</th>
+
+							<th class="text-center">Acciones</th>
+
+						</tr>
+
+					</thead>
+
+					<tbody>
+
+						{% for usuario in listado_usuarios %}
+
+							<tr>
+
+								<!-- Nombre de usuario -->
+
+								<td class="ps-3">
+
+									<div class="d-flex align-items-center gap-2">
+
+										<i class="bi bi-person-circle fs-4 text-secondary"></i>
+
+										<div>
+
+											<span class="fw-semibold">
+
+												{{ usuario.username }}
+
+											</span>
+
+											{% if usuario.id == request.user.id %}
+
+												<span class="badge bg-light text-dark border ms-1">
+													Tú
+												</span>
+
+											{% endif %}
+
+										</div>
+
+									</div>
+
+								</td>
+
+
+								<!-- Correo electronico -->
+
+								<td>
+
+									{{ usuario.email|default:"Sin correo registrado" }}
+
+								</td>
+
+
+								<!-- Estado -->
+
+								<td>
+
+									{% if usuario.is_active %}
+
+										<span class="badge bg-success">
+											Activo
+										</span>
+
+									{% else %}
+
+										<span class="badge bg-danger">
+											Inactivo
+										</span>
+
+									{% endif %}
+
+								</td>
+
+
+								<!-- Tipo de cuenta -->
+
+								<td>
+
+									{% if usuario.is_superuser %}
+
+										<span class="badge bg-dark">
+
+											<i class="bi bi-shield-lock-fill me-1"></i>
+
+											Superusuario
+
+										</span>
+
+									{% else %}
+
+										{% for grupo in usuario.groups.all %}
+
+											{% if grupo.name == 'Administrador' %}
+
+												<span class="badge bg-primary">
+													Administrador
+												</span>
+
+											{% elif grupo.name == 'Encargado de inventario' %}
+
+												<span class="badge bg-warning text-dark">
+													Encargado de inventario
+												</span>
+
+											{% else %}
+
+												<span class="badge bg-secondary">
+													{{ grupo.name }}
+												</span>
+
+											{% endif %}
+
+										{% empty %}
+
+											<span class="badge bg-secondary">
+												Sin grupo asignado
+											</span>
+
+										{% endfor %}
+
+									{% endif %}
+
+								</td>
+
+
+								<!-- Acciones -->
+
+								<td>
+
+									<div class="d-flex justify-content-center align-items-center gap-2">
+
+										<a href="{% url 'admin_usuario_detail' usuario.id %}"
+											class="btn btn-sm btn-outline-primary"
+											title="Ver detalle">
+
+											<i class="bi bi-eye"></i>
+
+										</a>
+
+										{% if usuario.is_superuser or usuario.id == request.user.id %}
+
+											<span class="text-muted small text-nowrap"
+												title="Cuenta protegida">
+
+												<i class="bi bi-lock-fill me-1"></i>
+
+												Protegido
+
+											</span>
+
+										{% else %}
+
+											<a href="{% url 'admin_usuario_update' usuario.id %}"
+												class="btn btn-sm btn-outline-warning"
+												title="Editar usuario">
+
+												<i class="bi bi-pencil-square"></i>
+
+											</a>
+
+											<a href="{% url 'admin_usuario_password' usuario.id %}"
+												class="btn btn-sm btn-outline-secondary"
+												title="Cambiar contraseña">
+
+												<i class="bi bi-key-fill"></i>
+
+											</a>
+
+											{% if usuario.is_active %}
+
+												<a href="{% url 'admin_usuario_estado' usuario.id %}"
+													class="btn btn-sm btn-outline-danger"
+													title="Desactivar usuario">
+
+													<i class="bi bi-person-x-fill"></i>
+
+												</a>
+
+											{% else %}
+
+												<a href="{% url 'admin_usuario_estado' usuario.id %}"
+													class="btn btn-sm btn-outline-success"
+													title="Activar usuario">
+
+													<i class="bi bi-person-check-fill"></i>
+
+												</a>
+
+											{% endif %}
+
+										{% endif %}
+
+									</div>
+
+								</td>
+
+							</tr>
+
+						{% empty %}
+
+							<tr>
+
+								<td colspan="5" class="text-center py-5">
+
+									<i class="bi bi-people fs-1 text-muted"></i>
+
+									<p class="text-muted mt-3 mb-0">
+										No se encontraron usuarios.
+									</p>
+
+								</td>
+
+							</tr>
+
+						{% endfor %}
+
+					</tbody>
+
+				</table>
+
+			</div>
+
+		</div>
+
+
+		<!-- Paginacion -->
+
+		{% if listado_usuarios.has_other_pages %}
+
+			<div class="card-footer bg-white py-3">
+
+				<nav aria-label="Paginación de usuarios">
+
+					<ul class="pagination justify-content-center mb-0">
+
+						{% if listado_usuarios.has_previous %}
+
+							<li class="page-item">
+
+								<a class="page-link"
+									href="{% querystring page=listado_usuarios.previous_page_number %}">
+
+									<i class="bi bi-chevron-left"></i>
+
+								</a>
+
+							</li>
+
+						{% else %}
+
+							<li class="page-item disabled">
+
+								<span class="page-link">
+
+									<i class="bi bi-chevron-left"></i>
+
+								</span>
+
+							</li>
+
+						{% endif %}
+
+
+						{% for numero in listado_usuarios.paginator.page_range %}
+
+							<li class="page-item {% if listado_usuarios.number == numero %}active{% endif %}">
+
+								<a class="page-link"
+									href="{% querystring page=numero %}">
+
+									{{ numero }}
+
+								</a>
+
+							</li>
+
+						{% endfor %}
+
+
+						{% if listado_usuarios.has_next %}
+
+							<li class="page-item">
+
+								<a class="page-link"
+									href="{% querystring page=listado_usuarios.next_page_number %}">
+
+									<i class="bi bi-chevron-right"></i>
+
+								</a>
+
+							</li>
+
+						{% else %}
+
+							<li class="page-item disabled">
+
+								<span class="page-link">
+
+									<i class="bi bi-chevron-right"></i>
+
+								</span>
+
+							</li>
+
+						{% endif %}
+
+					</ul>
+
+				</nav>
+
+			</div>
+
+		{% endif %}
+
+	</div>
+
+</div>
+
+{% endblock %}
